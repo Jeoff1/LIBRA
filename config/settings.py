@@ -35,6 +35,7 @@ INSTALLED_APPS = [
     "apps.books.apps.BooksConfig",
     "apps.members.apps.MembersConfig",
     "apps.loans.apps.LoansConfig",
+    "apps.portal.apps.PortalConfig",
 ]
 
 MIDDLEWARE = [

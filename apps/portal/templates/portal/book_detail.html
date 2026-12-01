@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{{ book.title }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb">
+  <li class="breadcrumb-item"><a href="{% url 'my_book_list' %}">Books</a></li>
+  <li class="breadcrumb-item active" aria-current="page">{{ book.title|truncatechars:50 }}</li>
+</ol></nav>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-body p-4">
+    <div class="row g-4">
+      <div class="col-sm-auto text-center">{% include "books/_cover.html" with size="lg" %}</div>
+      <div class="col">
+        <h1 class="h3 mb-1">{{ book.title }}</h1>
+        <p class="fs-5 text-body-secondary mb-3">{{ book.authors }}</p>
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          <span class="badge {% if book.available_copies %}text-bg-success{% else %}text-bg-secondary{% endif %} fs-6">
+            <i class="bi {% if book.available_copies %}bi-check-circle{% else %}bi-hourglass-split{% endif %} me-1"></i>{% if book.available_copies %}{{ book.available_copies }} of {{ book.total_copies }} available{% else %}All copies on loan{% endif %}</span>
+          {% if book.average_rating %}<span class="badge text-bg-light border fs-6"><i class="bi bi-star-fill stars me-1"></i>{{ book.average_rating }} on Goodreads</span>{% endif %}
+        </div>
+        <dl class="row mb-3 small">
+          <dt class="col-5 col-md-3 text-body-secondary fw-semibold">Published</dt><dd class="col-7 col-md-9">{{ book.publication_year|default_if_none:"—" }}</dd>
+          <dt class="col-5 col-md-3 text-body-secondary fw-semibold">ISBN</dt><dd class="col-7 col-md-9">{{ book.isbn|default:"—" }}</dd>
+          <dt class="col-5 col-md-3 text-body-secondary fw-semibold">Language</dt><dd class="col-7 col-md-9">{{ book.language_code|default:"—" }}</dd>
+        </dl>
+        {% if book.tag_list %}
+        <div class="mb-3">{% for tag in book.tag_list %}<span class="tag-chip">{{ tag }}</span>{% endfor %}</div>
+        {% endif %}
+
+        {% if my_loan %}
+        <div class="alert {% if my_loan.is_overdue %}alert-danger{% else %}alert-success{% endif %} mb-2"><i class="bi bi-bookmark-check me-1"></i>You have this book. It's due back on {{ my_loan.due_date }}{% if my_loan.is_overdue %}, {{ my_loan.days_overdue }} day{{ my_loan.days_overdue|pluralize }} ago{% endif %}.</div>
+        {% elif book.available_copies %}
+        <p class="text-body-secondary mb-2"><i class="bi bi-info-circle me-1"></i>Want to read it? Ask at the front desk to borrow a copy.</p>
+        {% else %}
+        <p class="text-body-secondary mb-2"><i class="bi bi-info-circle me-1"></i>Every copy is out right now. Check back later, or ask a librarian.</p>
+        {% endif %}
+        {% if my_rating %}
+        <p class="mb-0">You rated it {% include "loans/_stars.html" with score=my_rating.score %}</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2 class="h5 mt-5 mb-3"><i class="bi bi-stars text-success me-1"></i>Similar books</h2>
+{% if not recommender_ready %}
+<div class="alert alert-secondary"><i class="bi bi-info-circle me-1"></i>Recommendations aren't ready yet. Check back soon.</div>
+{% elif similar %}
+{% include "books/_book_cards.html" with books=similar %}
+{% else %}
+<p class="text-body-secondary">No similar books found.</p>
+{% endif %}
+{% endblock %}

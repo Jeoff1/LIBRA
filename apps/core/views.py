@@ -1,12 +1,17 @@
+from django.contrib.auth import views as auth_views
 from django.contrib.auth.decorators import login_required
+from django.contrib.messages.views import SuccessMessageMixin
 from django.db.models import Count
-from django.shortcuts import render
+from django.shortcuts import redirect, render
+from django.urls import reverse_lazy
 from django.utils import timezone
 
 from apps.books import recommender
 from apps.books.models import Book
 from apps.loans.models import Loan
 from apps.members.models import Member
+
+from .forms import PasswordChangeForm
 
 # The landing page's recommendation example: Pride and Prejudice.
 DEMO_BOOK_ID = 1885
@@ -22,8 +27,17 @@ def _popular_covers(count):
     )
 
 
+def time_greeting():
+    hour = timezone.localtime().hour
+    if hour < 12:
+        return "Good morning"
+    if hour < 18:
+        return "Good afternoon"
+    return "Good evening"
+
+
 def landing(request):
-    """Public front page. Everything else needs a librarian login."""
+    """Public front page. Everything else needs a login."""
     covers = _popular_covers(9)
     demo_book = Book.objects.filter(goodreads_book_id=DEMO_BOOK_ID).first()
     return render(
@@ -40,6 +54,9 @@ def landing(request):
 
 @login_required
 def dashboard(request):
+    """Where everyone lands after logging in. Members get their own dashboard."""
+    if not request.user.is_staff:
+        return redirect("my_dashboard")
     stats = [
         ("Books", Book.objects.count(), "book_list", "bi-book", "brown"),
         ("Members", Member.objects.count(), "member_list", "bi-people", "sage"),
@@ -66,14 +83,6 @@ def dashboard(request):
     overdue = (
         Loan.objects.overdue().select_related("book", "member").order_by("due_date")
     )
-    hour = timezone.localtime().hour
-    greeting = (
-        "Good morning"
-        if hour < 12
-        else "Good afternoon"
-        if hour < 18
-        else "Good evening"
-    )
     return render(
         request,
         "core/dashboard.html",
@@ -81,7 +90,15 @@ def dashboard(request):
             "stats": stats,
             "most_borrowed": most_borrowed,
             "overdue": overdue[:5],
-            "greeting": greeting,
+            "greeting": time_greeting(),
             "today": timezone.localdate(),
         },
     )
+
+
+class PasswordChangeView(SuccessMessageMixin, auth_views.PasswordChangeView):
+    """Any logged-in user (librarian or member) changing their own password."""
+
+    form_class = PasswordChangeForm
+    success_url = reverse_lazy("dashboard")
+    success_message = "Your password has been changed."

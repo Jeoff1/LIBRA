@@ -5,5 +5,6 @@ from .models import Member
 
 @admin.register(Member)
 class MemberAdmin(admin.ModelAdmin):
-    list_display = ["name", "email", "phone", "date_joined"]
+    list_display = ["name", "email", "phone", "date_joined", "user"]
     search_fields = ["name", "email", "phone"]
+    raw_id_fields = ["user"]

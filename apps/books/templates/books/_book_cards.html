@@ -1,7 +1,7 @@
 <div class="row row-cols-2 row-cols-sm-3 row-cols-md-5 g-3 g-lg-4">
   {% for book in books %}
   <div class="col">
-    <a class="book-card" href="{{ book.get_absolute_url }}">
+    <a class="book-card" href="{% if user.is_staff %}{{ book.get_absolute_url }}{% else %}{% url 'my_book_detail' book.pk %}{% endif %}">
       {% include "books/_cover.html" with size="fluid" %}
       <div class="book-card-title">{{ book.title|truncatechars:55 }}</div>
       <div class="book-card-author">{{ book.authors|truncatechars:40 }}</div>

@@ -1,15 +1,16 @@
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db.models import ProtectedError, Q
 from django.shortcuts import get_object_or_404, redirect, render
+
+from apps.core.decorators import librarian_required
 
 from . import recommender
 from .forms import BookForm
 from .models import Book
 
 
-@login_required
+@librarian_required
 def book_list(request):
     books = Book.objects.all()
     q = request.GET.get("q", "").strip()
@@ -30,7 +31,7 @@ def book_list(request):
     )
 
 
-@login_required
+@librarian_required
 def book_detail(request, pk):
     book = get_object_or_404(Book, pk=pk)
     active_loans = book.loans.active().select_related("member")
@@ -48,7 +49,7 @@ def book_detail(request, pk):
     )
 
 
-@login_required
+@librarian_required
 def book_create(request):
     form = BookForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
@@ -58,7 +59,7 @@ def book_create(request):
     return render(request, "books/book_form.html", {"form": form})
 
 
-@login_required
+@librarian_required
 def book_update(request, pk):
     book = get_object_or_404(Book, pk=pk)
     form = BookForm(request.POST or None, instance=book)
@@ -69,7 +70,7 @@ def book_update(request, pk):
     return render(request, "books/book_form.html", {"form": form, "book": book})
 
 
-@login_required
+@librarian_required
 def book_delete(request, pk):
     book = get_object_or_404(Book, pk=pk)
     if request.method == "POST":

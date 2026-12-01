@@ -1,19 +1,31 @@
 # LIBRA – Library Management System
 
-A small library system built with Django and MySQL/MariaDB. Librarians log in to manage books, members, loans and ratings, and the app recommends books using a content-based model trained on the goodbooks-10k dataset.
+A small library system built with Django and MySQL/MariaDB. Librarians log in to manage books, members, loans and ratings. Members log in to see their own loans, ratings and recommendations. The app recommends books using a content-based model trained on the goodbooks-10k dataset.
 
 ## Features
 
-- **Landing page** at `/`: a public front page that introduces LIBRA and links to the librarian login.
+- **Landing page** at `/`: a public front page that introduces LIBRA and links to the login.
 - **Books**: list with search (title/author), year filter and pages; add, view, edit, delete.
-- **Members**: list with search; add, view, edit, delete.
+- **Members**: list with search; add, view, edit, delete. A librarian can give a member a login, set a new password for it, or remove it.
 - **Loans**: lend a book (due in 14 days by default), return it, change the due date, delete. Borrowing takes a copy off the shelf and returning puts it back. Borrowing is blocked when no copies are left.
 - **Overdue list**: loans still out after their due date.
 - **Ratings**: a member's 1–5 rating for a book they borrowed, one per member and book.
 - **Recommendations**: "Similar books" on each book page, and "Recommended for this member" on each member page.
 - **Dashboard**: counts of books, members, active and overdue loans, plus the 5 most borrowed books.
+- **Member portal** at `/my/`, with its own sidebar:
+  - **My dashboard**: books on loan, their ratings, and "Recommended for you".
+  - **My loans** (`/my/loans/`): books on loan now, plus every book they've returned.
+  - **Due dates** (`/my/dues/`): books still out, grouped into overdue, due in the next 3 days, and due later. The sidebar badge counts the member's own overdue books.
+  - **Browse books**: a catalogue they can search, and book pages showing availability and similar books.
 
-Members don't log in. Librarians are Django staff users, and every page except the landing and login pages needs a logged-in user. After logging in, librarians land on the dashboard at `/dashboard/`.
+### Who can log in
+
+Everyone uses the same login page, at `/accounts/login/`.
+
+- **Librarians** are Django staff users (`is_staff`). After logging in they land on the dashboard at `/dashboard/`, and they can open every page.
+- **Members** log in with an account a librarian created for them. Members can't sign themselves up: open the member's page, click **Give login**, and choose a username and first password. After logging in, members land on `/my/`. They see only their own loans and ratings, never another member's, and get a "no access" page if they open a librarian page. Lending, returns and ratings still happen at the front desk.
+
+Both kinds of user can change their own password from **Change password** in the sidebar. Deleting a member also deletes their login.
 
 ## Requirements
 
@@ -97,7 +109,7 @@ python manage.py createsuperuser     # your librarian login
 python manage.py runserver
 ```
 
-Open <http://127.0.0.1:8000/>, click **Librarian log in**, and use the superuser you created.
+Open <http://127.0.0.1:8000/>, click **Log in**, and use the superuser you created. To try the member side, open any member's page, click **Give login**, then log out and log in as that member.
 
 ## Running the tests
 
@@ -126,12 +138,15 @@ If `similar_books.joblib` is missing, the pages still work and show "Recommendat
 ```
 config/          settings (reads .env), main URLs
 apps/
-  core/          dashboard, seed_demo command, Bootstrap form helper
+  core/          dashboard, seed_demo command, Bootstrap form helper,
+                 librarian_required / member_required (decorators.py)
   books/         Book model and pages, import_books, train_recommender,
                  dataset.py (CSV reading), recommender.py
   members/       Member model and pages
   loans/         Loan and Rating models, borrow/return, overdue list, ratings
-templates/       app layout (sidebar + top bar), login page, shared form/pagination/delete pages
+  portal/        the member portal at /my/: dashboard, catalogue, book pages
+templates/       app layout (sidebar + top bar), login and password pages, 403 page,
+                 shared form/pagination/delete pages
 static/css/      libra.css: the LIBRA theme on top of Bootstrap 5
 static/images/   logos (originals plus light/dark and name-only variants)
 data/            goodbooks-10k CSVs (not in git)

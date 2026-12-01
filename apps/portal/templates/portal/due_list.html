@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Due dates{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="h3 mb-0">Due dates</h1>
+    <p>Loans last {{ loan_days }} days. Bring each book back to the front desk by its due date.</p>
+  </div>
+  <a class="btn btn-outline-primary" href="{% url 'my_loan_list' %}"><i class="bi bi-journal-bookmark me-1"></i>My loans</a>
+</div>
+
+{% if on_loan %}
+{% for title, note, loans in groups %}{% if loans %}
+<div class="card shadow-sm mb-4 {% if forloop.first %}border-danger{% endif %}"><div class="card-body p-4">
+  <h2 class="h5 {% if forloop.first %}text-danger{% endif %}">{{ title }} <span class="text-body-secondary fw-normal">({{ loans|length }})</span></h2>
+  {% if note %}<p class="text-body-secondary small">{{ note }}</p>{% endif %}
+  <ul class="list-unstyled mb-0">
+    {% for loan in loans %}
+    <li class="d-flex align-items-center gap-3 py-2 {% if not forloop.last %}border-bottom{% endif %}">
+      {% include "books/_cover.html" with book=loan.book size="sm" %}
+      <span class="flex-grow-1 min-w-0 lh-sm"><a class="fw-semibold text-decoration-none" href="{% url 'my_book_detail' loan.book.pk %}">{{ loan.book.title|truncatechars:60 }}</a><br>
+        <small class="text-body-secondary">borrowed {{ loan.borrow_date }}</small></span>
+      <span class="text-end lh-sm">
+        <span class="fw-semibold text-nowrap">{{ loan.due_date|date:"D j M Y" }}</span><br>
+        {% include "portal/_due_badge.html" %}{% if not loan.is_overdue and not loan.is_due_soon %}<small class="text-body-secondary">in {{ loan.days_until_due }} days</small>{% endif %}
+      </span>
+    </li>
+    {% endfor %}
+  </ul>
+</div></div>
+{% endif %}{% endfor %}
+{% else %}
+<div class="card shadow-sm"><div class="empty-state"><i class="bi bi-check2-circle"></i>You have no books on loan, so nothing is due.</div></div>
+{% endif %}
+{% endblock %}

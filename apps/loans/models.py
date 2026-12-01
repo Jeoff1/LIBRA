@@ -11,6 +11,8 @@ from apps.books.models import Book
 from apps.members.models import Member
 
 LOAN_DAYS = 14
+# Loans due within this many days are flagged "due soon" to the member.
+DUE_SOON_DAYS = 3
 
 
 class LoanQuerySet(models.QuerySet):
@@ -69,6 +71,15 @@ class Loan(models.Model):
     @property
     def days_overdue(self):
         return (timezone.localdate() - self.due_date).days if self.is_overdue else 0
+
+    @property
+    def days_until_due(self):
+        """Days left before the due date: 0 means due today, negative is late."""
+        return (self.due_date - timezone.localdate()).days
+
+    @property
+    def is_due_soon(self):
+        return self.is_active and 0 <= self.days_until_due <= DUE_SOON_DAYS
 
     @classmethod
     def borrow(cls, member, book, borrow_date=None, due_date=None):

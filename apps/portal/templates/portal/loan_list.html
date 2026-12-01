@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}My loans{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="h3 mb-0">My loans</h1>
+    <p>{{ total }} book{{ total|pluralize }} borrowed in all.</p>
+  </div>
+  <a class="btn btn-outline-primary" href="{% url 'my_due_list' %}"><i class="bi bi-calendar-event me-1"></i>Due dates</a>
+</div>
+
+<div class="card shadow-sm mb-4"><div class="card-body p-4">
+  <h2 class="h5">On loan now <span class="text-body-secondary fw-normal">({{ on_loan|length }})</span></h2>
+  {% if on_loan %}
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead><tr><th style="width: 64px"></th><th>Book</th><th class="d-none d-sm-table-cell">Borrowed</th><th>Due</th><th></th></tr></thead>
+      <tbody>
+        {% for loan in on_loan %}
+        <tr>
+          <td>{% include "books/_cover.html" with book=loan.book size="sm" %}</td>
+          <td><a class="fw-semibold text-decoration-none" href="{% url 'my_book_detail' loan.book.pk %}">{{ loan.book.title|truncatechars:60 }}</a>
+            <div class="small text-body-secondary">{{ loan.book.authors|truncatechars:40 }}</div></td>
+          <td class="d-none d-sm-table-cell text-nowrap">{{ loan.borrow_date }}</td>
+          <td class="text-nowrap">{{ loan.due_date }}</td>
+          <td class="text-end">{% include "portal/_due_badge.html" %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="text-body-secondary mb-0">You have no books on loan. Find one in the <a href="{% url 'my_book_list' %}">catalogue</a> and ask at the front desk.</p>
+  {% endif %}
+</div></div>
+
+<div class="card shadow-sm"><div class="card-body p-4">
+  <h2 class="h5">Returned <span class="text-body-secondary fw-normal">({{ page_obj.paginator.count }})</span></h2>
+  {% if page_obj.object_list %}
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead><tr><th style="width: 64px"></th><th>Book</th><th class="d-none d-sm-table-cell">Borrowed</th><th>Returned</th></tr></thead>
+      <tbody>
+        {% for loan in page_obj %}
+        <tr>
+          <td>{% include "books/_cover.html" with book=loan.book size="sm" %}</td>
+          <td><a class="fw-semibold text-decoration-none" href="{% url 'my_book_detail' loan.book.pk %}">{{ loan.book.title|truncatechars:60 }}</a>
+            <div class="small text-body-secondary">{{ loan.book.authors|truncatechars:40 }}</div></td>
+          <td class="d-none d-sm-table-cell text-nowrap">{{ loan.borrow_date }}</td>
+          <td class="text-nowrap">{{ loan.return_date }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="mt-4">{% include "includes/pagination.html" %}</div>
+  {% else %}
+  <p class="text-body-secondary mb-0">No returned books yet.</p>
+  {% endif %}
+</div></div>
+{% endblock %}

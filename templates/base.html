@@ -24,6 +24,7 @@
           <button type="button" class="btn-close btn-close-white d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#sidebar" aria-label="Close menu"></button>
         </div>
         <nav>
+          {% if user.is_staff %}
           <a class="sidebar-link {% if nav_section == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}"><i class="bi bi-grid-1x2"></i> Dashboard</a>
           <div class="sidebar-label">Library</div>
           <a class="sidebar-link {% if nav_section == 'book' %}active{% endif %}" href="{% url 'book_list' %}"><i class="bi bi-book"></i> Books</a>
@@ -33,15 +34,30 @@
           <a class="sidebar-link {% if nav_section == 'overdue' %}active{% endif %}" href="{% url 'loan_overdue' %}"><i class="bi bi-alarm"></i> Overdue
             {% if overdue_count %}<span class="sidebar-count" title="{{ overdue_count }} overdue loans">{{ overdue_count }}</span>{% endif %}</a>
           <a class="sidebar-link {% if nav_section == 'rating' %}active{% endif %}" href="{% url 'rating_list' %}"><i class="bi bi-star"></i> Ratings</a>
-          {% if user.is_staff %}
           <div class="sidebar-label">System</div>
           <a class="sidebar-link" href="{% url 'admin:index' %}"><i class="bi bi-gear"></i> Django admin</a>
+          {% else %}
+          {# Members see only their own corner of the library. #}
+          <a class="sidebar-link {% if nav_section == 'dashboard' %}active{% endif %}" href="{% url 'my_dashboard' %}"><i class="bi bi-grid-1x2"></i> My dashboard</a>
+          <div class="sidebar-label">Library</div>
+          <a class="sidebar-link {% if nav_section == 'book' %}active{% endif %}" href="{% url 'my_book_list' %}"><i class="bi bi-book"></i> Browse books</a>
+          <div class="sidebar-label">My books</div>
+          <a class="sidebar-link {% if nav_section == 'loan' %}active{% endif %}" href="{% url 'my_loan_list' %}"><i class="bi bi-journal-bookmark"></i> My loans</a>
+          <a class="sidebar-link {% if nav_section == 'due' %}active{% endif %}" href="{% url 'my_due_list' %}"><i class="bi bi-calendar-event"></i> Due dates
+            {% if my_overdue_count %}<span class="sidebar-count" title="{{ my_overdue_count }} overdue">{{ my_overdue_count }}</span>{% endif %}</a>
           {% endif %}
+          <div class="sidebar-label">Account</div>
+          <a class="sidebar-link {% if nav_section == 'password' %}active{% endif %}" href="{% url 'password_change' %}"><i class="bi bi-key"></i> Change password</a>
         </nav>
         <div class="sidebar-footer">
           <div class="sidebar-user">
+            {% if user.is_staff %}
             <span class="avatar">{{ user.get_username|slice:":2" }}</span>
             <div class="lh-sm"><div class="fw-semibold">{{ user.get_username }}</div><small class="opacity-75">Librarian</small></div>
+            {% else %}
+            <span class="avatar">{{ user.member.initials }}</span>
+            <div class="lh-sm"><div class="fw-semibold">{{ user.member.name|default:user.get_username }}</div><small class="opacity-75">Member</small></div>
+            {% endif %}
           </div>
           <form method="post" action="{% url 'logout' %}">{% csrf_token %}
             <button class="btn btn-logout w-100 text-start" type="submit"><i class="bi bi-box-arrow-left me-2"></i>Log out</button>
@@ -55,13 +71,15 @@
     <header class="topbar">
       <button class="btn btn-outline-secondary d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-controls="sidebar" aria-label="Open menu"><i class="bi bi-list"></i></button>
       <a class="d-lg-none" href="{% url 'dashboard' %}"><img src="{% static 'images/LIBRA_Logo.svg' %}" alt="LIBRA" height="36"></a>
-      <form class="topbar-search input-icon d-none d-sm-block" method="get" action="{% url 'book_list' %}" role="search">
+      <form class="topbar-search input-icon d-none d-sm-block" method="get" action="{% if user.is_staff %}{% url 'book_list' %}{% else %}{% url 'my_book_list' %}{% endif %}" role="search">
         <i class="bi bi-search"></i>
         <input class="form-control" type="search" name="q" placeholder="Search books by title or author" aria-label="Search books" value="{% if nav_section == 'book' %}{{ request.GET.q }}{% endif %}">
       </form>
+      {% if user.is_staff %}
       <div class="ms-auto d-flex gap-2">
         <a class="btn btn-success" href="{% url 'loan_create' %}"><i class="bi bi-plus-lg me-1"></i><span class="d-none d-md-inline">Lend a book</span><span class="d-md-none">Lend</span></a>
       </div>
+      {% endif %}
     </header>
 
     <main class="app-content">

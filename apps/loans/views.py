@@ -1,5 +1,4 @@
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.db.models import Q
@@ -9,6 +8,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from apps.books.models import Book
+from apps.core.decorators import librarian_required
 from apps.members.models import Member
 
 from .forms import BorrowForm, LoanUpdateForm, RatingForm, RatingUpdateForm
@@ -32,7 +32,7 @@ def _safe_next(request, fallback):
     return fallback
 
 
-@login_required
+@librarian_required
 def loan_list(request):
     status = request.GET.get("status", "active")
     if status not in LOAN_STATUSES:
@@ -55,13 +55,13 @@ def loan_list(request):
     )
 
 
-@login_required
+@librarian_required
 def loan_overdue(request):
     loans = Loan.objects.overdue().select_related("member", "book").order_by("due_date")
     return render(request, "loans/loan_overdue.html", {"loans": loans})
 
 
-@login_required
+@librarian_required
 def loan_create(request):
     """Lend a book. Step 1: pick a book (unless ?book= is given). Step 2: the form."""
     member = None
@@ -110,7 +110,7 @@ def loan_create(request):
     )
 
 
-@login_required
+@librarian_required
 @require_POST
 def loan_return(request, pk):
     loan = get_object_or_404(Loan.objects.select_related("book", "member"), pk=pk)
@@ -123,7 +123,7 @@ def loan_return(request, pk):
     return redirect(_safe_next(request, "loan_list"))
 
 
-@login_required
+@librarian_required
 def loan_update(request, pk):
     loan = get_object_or_404(Loan.objects.select_related("book", "member"), pk=pk)
     next_url = _safe_next(request, reverse("loan_list"))
@@ -139,7 +139,7 @@ def loan_update(request, pk):
     )
 
 
-@login_required
+@librarian_required
 def loan_delete(request, pk):
     loan = get_object_or_404(Loan.objects.select_related("book", "member"), pk=pk)
     if request.method == "POST":
@@ -164,7 +164,7 @@ def loan_delete(request, pk):
     )
 
 
-@login_required
+@librarian_required
 def rating_list(request):
     ratings = Rating.objects.select_related("member", "book")
     q = request.GET.get("q", "").strip()
@@ -176,7 +176,7 @@ def rating_list(request):
     return render(request, "loans/rating_list.html", {"page_obj": page_obj, "q": q})
 
 
-@login_required
+@librarian_required
 def rating_create(request):
     member = None
     if request.GET.get("member"):
@@ -193,7 +193,7 @@ def rating_create(request):
     return render(request, "loans/rating_form.html", {"form": form, "member": member})
 
 
-@login_required
+@librarian_required
 def rating_update(request, pk):
     rating = get_object_or_404(Rating.objects.select_related("member", "book"), pk=pk)
     form = RatingUpdateForm(request.POST or None, instance=rating)
@@ -204,7 +204,7 @@ def rating_update(request, pk):
     return render(request, "loans/rating_form.html", {"form": form, "rating": rating})
 
 
-@login_required
+@librarian_required
 def rating_delete(request, pk):
     rating = get_object_or_404(Rating.objects.select_related("member", "book"), pk=pk)
     if request.method == "POST":

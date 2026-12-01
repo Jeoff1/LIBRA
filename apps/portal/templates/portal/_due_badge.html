@@ -1,0 +1,1 @@
+{% if loan.is_overdue %}<span class="badge text-bg-danger">{{ loan.days_overdue }}d late</span>{% elif loan.days_until_due == 0 %}<span class="badge text-bg-warning">Due today</span>{% elif loan.is_due_soon %}<span class="badge text-bg-warning">Due in {{ loan.days_until_due }}d</span>{% endif %}

@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}My dashboard{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="h3 mb-0">{{ greeting }}, {{ member.name.split|first }}</h1>
+    <p>{{ today|date:"l, j F Y" }} · here are your books.</p>
+  </div>
+  <a class="btn btn-outline-primary" href="{% url 'my_book_list' %}"><i class="bi bi-search me-1"></i>Browse books</a>
+</div>
+
+{% if overdue %}
+<div class="alert alert-danger d-flex align-items-center gap-2"><i class="bi bi-alarm"></i>
+  <div>You have {{ overdue }} overdue book{{ overdue|pluralize }}. Please bring {{ overdue|pluralize:"it,them" }} back to the front desk. <a class="alert-link" href="{% url 'my_due_list' %}">See due dates</a></div>
+</div>
+{% endif %}
+
+<div class="row row-cols-2 row-cols-xl-4 g-3 mb-4">
+  {% for label, count, url, icon, colour in stats %}
+  <div class="col">
+    <a class="card stat-card shadow-sm" href="{{ url }}">
+      <div class="card-body d-flex align-items-center gap-3 p-4">
+        <span class="stat-icon {{ colour }}"><i class="bi {{ icon }}"></i></span>
+        <div>
+          <div class="stat-value">{{ count }}</div>
+          <div class="stat-label">{{ label }}</div>
+        </div>
+      </div>
+    </a>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100"><div class="card-body p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h5 mb-0">On loan to you <span class="text-body-secondary fw-normal">({{ on_loan|length }})</span></h2>
+        <a class="small fw-semibold" href="{% url 'my_loan_list' %}">All my loans <i class="bi bi-arrow-right"></i></a>
+      </div>
+      {% if on_loan %}
+      <ul class="list-unstyled mb-0">
+        {% for loan in on_loan %}
+        <li class="d-flex align-items-center gap-3 py-2 {% if not forloop.last %}border-bottom{% endif %}">
+          {% include "books/_cover.html" with book=loan.book size="sm" %}
+          <span class="flex-grow-1 min-w-0 lh-sm"><a class="fw-semibold text-decoration-none" href="{% url 'my_book_detail' loan.book.pk %}">{{ loan.book.title|truncatechars:50 }}</a><br>
+            <small class="text-body-secondary">due {{ loan.due_date }}</small></span>
+          {% include "portal/_due_badge.html" %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="text-body-secondary mb-0">You have no books on loan. Find one in the <a href="{% url 'my_book_list' %}">catalogue</a> and ask at the front desk.</p>
+      {% endif %}
+    </div></div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100" id="ratings"><div class="card-body p-4">
+      <h2 class="h5 mb-3">Your ratings <span class="text-body-secondary fw-normal">({{ ratings|length }})</span></h2>
+      {% if ratings %}
+      <ul class="list-unstyled mb-0">
+        {% for rating in ratings %}
+        <li class="d-flex justify-content-between align-items-center gap-3 py-2 {% if not forloop.last %}border-bottom{% endif %}">
+          <a class="fw-semibold text-decoration-none" href="{% url 'my_book_detail' rating.book.pk %}">{{ rating.book.title|truncatechars:50 }}</a>
+          {% include "loans/_stars.html" with score=rating.score %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="text-body-secondary mb-0">No ratings yet. Tell a librarian what you thought when you return a book, and your ratings will shape your recommendations.</p>
+      {% endif %}
+    </div></div>
+  </div>
+</div>
+
+<h2 class="h5 mt-5 mb-1"><i class="bi bi-stars text-success me-1"></i>Recommended for you</h2>
+{% if not recommender_ready %}
+<div class="alert alert-secondary mt-3"><i class="bi bi-info-circle me-1"></i>Recommendations aren't ready yet. Check back soon.</div>
+{% elif recommendations %}
+<p class="text-body-secondary small mb-3">Based on the books you rated 4–5 stars, or else the books you've borrowed.</p>
+{% include "books/_book_cards.html" with books=recommendations %}
+{% else %}
+<p class="text-body-secondary mt-2">Borrow or rate a few books to get recommendations.</p>
+{% endif %}
+{% endblock %}

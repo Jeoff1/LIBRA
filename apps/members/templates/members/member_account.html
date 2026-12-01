@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Login for {{ member.name }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb">
+  <li class="breadcrumb-item"><a href="{% url 'member_list' %}">Members</a></li>
+  <li class="breadcrumb-item"><a href="{{ member.get_absolute_url }}">{{ member.name }}</a></li>
+  <li class="breadcrumb-item active" aria-current="page">Login</li>
+</ol></nav>
+
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    {% if member.user %}
+    <h1 class="h3 mb-1">Set a new password</h1>
+    <p class="text-body-secondary mb-3">{{ member.name }} logs in as <strong>{{ member.user.username }}</strong>. Set a new password if they've forgotten theirs, then tell them in person.</p>
+    {% else %}
+    <h1 class="h3 mb-1">Give {{ member.name }} a login</h1>
+    <p class="text-body-secondary mb-3">With a login, {{ member.name }} can see their loans, due dates, ratings and recommendations. Tell them their username and password in person; they can change the password after logging in.</p>
+    {% endif %}
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% include "includes/form_fields.html" %}
+          <button class="btn btn-primary" type="submit">{% if member.user %}Set password{% else %}Create login{% endif %}</button>
+          <a class="btn btn-outline-secondary" href="{{ member.get_absolute_url }}">Cancel</a>
+        </form>
+      </div>
+    </div>
+
+    {% if member.user %}
+    <div class="card border-danger mt-4">
+      <div class="card-body d-sm-flex align-items-center justify-content-between gap-3">
+        <div class="mb-2 mb-sm-0">
+          <h2 class="h6 mb-1">Remove login</h2>
+          <p class="small text-body-secondary mb-0">{{ member.name }} won't be able to log in. Their loans and ratings stay.</p>
+        </div>
+        <form method="post" action="{% url 'member_account_remove' member.pk %}">{% csrf_token %}
+          <button class="btn btn-outline-danger text-nowrap" type="submit">Remove login</button>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

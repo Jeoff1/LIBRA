@@ -15,11 +15,14 @@
         <span><i class="bi bi-envelope me-1"></i><a href="mailto:{{ member.email }}">{{ member.email }}</a></span>
         {% if member.phone %}<span><i class="bi bi-telephone me-1"></i>{{ member.phone }}</span>{% endif %}
         <span><i class="bi bi-calendar3 me-1"></i>Joined {{ member.date_joined }}</span>
+        {% if member.user %}<span><i class="bi bi-person-check me-1"></i>Logs in as {{ member.user.username }}</span>
+        {% else %}<span><i class="bi bi-person-dash me-1"></i>No login yet</span>{% endif %}
       </div>
     </div>
     <div class="d-flex flex-wrap gap-2 mt-3 mt-md-0">
       <a class="btn btn-success" href="{% url 'loan_create' %}?member={{ member.pk }}"><i class="bi bi-box-arrow-up-right me-1"></i>Lend a book</a>
       <a class="btn btn-outline-success" href="{% url 'rating_create' %}?member={{ member.pk }}"><i class="bi bi-star me-1"></i>Add rating</a>
+      <a class="btn btn-outline-primary" href="{% url 'member_account' member.pk %}"><i class="bi bi-key me-1"></i>{% if member.user %}Login{% else %}Give login{% endif %}</a>
       <a class="btn btn-outline-primary" href="{% url 'member_update' member.pk %}" title="Edit"><i class="bi bi-pencil"></i><span class="visually-hidden">Edit</span></a>
       <a class="btn btn-outline-danger" href="{% url 'member_delete' member.pk %}" title="Delete"><i class="bi bi-trash"></i><span class="visually-hidden">Delete</span></a>
     </div>

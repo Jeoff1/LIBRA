@@ -1,6 +1,7 @@
 import re
 
 from django import forms
+from django.contrib.auth.forms import SetPasswordForm, UserCreationForm
 from django.utils import timezone
 
 from apps.core.forms import BootstrapFormMixin, DateInput
@@ -31,3 +32,16 @@ class MemberForm(BootstrapFormMixin, forms.ModelForm):
         if date_joined > timezone.localdate():
             raise forms.ValidationError("The join date cannot be in the future.")
         return date_joined
+
+
+class MemberLoginForm(BootstrapFormMixin, UserCreationForm):
+    """A librarian creating a member's login: a username and a first password."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        username = self.fields["username"]
+        username.help_text = "What the member types to log in. Their email works well."
+
+
+class MemberPasswordForm(BootstrapFormMixin, SetPasswordForm):
+    """A librarian setting a new password for a member who forgot theirs."""
