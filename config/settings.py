@@ -36,6 +36,7 @@ INSTALLED_APPS = [
     "apps.members.apps.MembersConfig",
     "apps.loans.apps.LoansConfig",
     "apps.portal.apps.PortalConfig",
+    "apps.taste.apps.TasteConfig",
 ]
 
 MIDDLEWARE = [

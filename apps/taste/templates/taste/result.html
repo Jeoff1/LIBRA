@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Your picks{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb">
+  <li class="breadcrumb-item"><a href="{% url quiz_url %}">Can't decide?</a></li>
+  <li class="breadcrumb-item active" aria-current="page">{{ prediction.created_at|date:"j M Y, H:i" }}</li>
+</ol></nav>
+
+<div class="page-header">
+  <div>
+    <h1 class="h3 mb-0">{% if user.is_staff %}{% if prediction.member %}Picks for {{ prediction.member }}{% else %}Picks{% endif %}{% else %}Your picks{% endif %}</h1>
+    <p class="d-flex flex-wrap gap-1 align-items-center">
+      {% for label in prediction.genre_labels %}<span class="tag-chip mb-0">{{ label }}</span>{% endfor %}
+      <span class="tag-chip mb-0">{{ prediction.get_wants_series_display }}</span>
+      <span class="tag-chip mb-0">{{ prediction.get_wants_era_display }}</span>
+      <span class="tag-chip mb-0">{{ prediction.get_wants_popularity_display }}</span>
+    </p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-primary" href="{% url quiz_url %}?again={{ prediction.pk }}"><i class="bi bi-sliders me-1"></i>Change answers</a>
+    {% if next_round %}<a class="btn btn-success" href="?round={{ next_round }}"><i class="bi bi-shuffle me-1"></i>Show me others</a>{% endif %}
+  </div>
+</div>
+
+{% if prediction.relaxed_list %}
+<div class="alert alert-secondary d-flex gap-2"><i class="bi bi-info-circle"></i>
+  <div>Not enough books matched every answer, so these picks don't follow: {{ prediction.relaxed_list|join:", " }}.</div>
+</div>
+{% endif %}
+
+{% if top %}
+<div class="top-pick mb-4">
+  <div class="row g-4 align-items-center">
+    <div class="col-sm-auto text-center">{% include "books/_cover.html" with book=top.book size="lg" %}</div>
+    <div class="col">
+      <div class="top-pick-label"><i class="bi bi-stars me-1"></i>{% if round == 1 %}Top pick{% else %}Pick #{{ top.rank }}{% endif %}</div>
+      <h2 class="top-pick-title">{{ top.book.title }}</h2>
+      <p class="top-pick-author">{{ top.book.authors }}</p>
+      <div class="d-flex align-items-baseline gap-2 mb-1">
+        <span class="top-pick-score">{{ top.percent }}%</span>
+        <span>chance {% if user.is_staff %}the reader rates{% else %}you'll rate{% endif %} it 4–5 stars</span>
+      </div>
+      <div class="progress match-meter mb-3" role="progressbar" aria-label="Match" aria-valuenow="{{ top.percent }}" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar" style="width: {{ top.percent }}%"></div></div>
+      <div class="d-flex flex-wrap gap-2 align-items-center">
+        {% if top.book.available_copies %}<span class="badge text-bg-success">{{ top.book.available_copies }} available</span>{% else %}<span class="badge text-bg-secondary">All copies on loan</span>{% endif %}
+        {% if top.book.average_rating %}<span class="badge text-bg-light"><i class="bi bi-star-fill me-1"></i>{{ top.book.average_rating }} on Goodreads</span>{% endif %}
+        <a class="btn btn-cream ms-sm-auto" href="{% if user.is_staff %}{{ top.book.get_absolute_url }}{% else %}{% url 'my_book_detail' top.book.pk %}{% endif %}">View book <i class="bi bi-arrow-right"></i></a>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if more %}
+<h2 class="h5 mb-3">{% if user.is_staff %}More they might like{% else %}More you might like{% endif %}</h2>
+<div class="row row-cols-2 row-cols-sm-4 g-3 g-lg-4">
+  {% for pick in more %}
+  <div class="col">
+    <a class="book-card" href="{% if user.is_staff %}{{ pick.book.get_absolute_url }}{% else %}{% url 'my_book_detail' pick.book.pk %}{% endif %}">
+      {% include "books/_cover.html" with book=pick.book size="fluid" %}
+      <div class="book-card-title">{{ pick.book.title|truncatechars:55 }}</div>
+      <div class="book-card-author">{{ pick.book.authors|truncatechars:40 }}</div>
+      <div class="mt-1 d-flex flex-wrap gap-1">
+        <span class="badge text-bg-primary" title="Chance of a 4–5 star rating">{{ pick.percent }}%</span>
+        {% if pick.book.available_copies %}<span class="badge text-bg-success">{{ pick.book.available_copies }} available</span>{% else %}<span class="badge text-bg-secondary">All on loan</span>{% endif %}
+      </div>
+    </a>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="d-flex flex-wrap gap-2 align-items-center mt-4">
+  {% if next_round %}
+  <a class="btn btn-success" href="?round={{ next_round }}"><i class="bi bi-shuffle me-1"></i>Show me others</a>
+  {% else %}
+  <span class="text-body-secondary">That's every pick for these answers.</span>
+  {% if round > 1 %}<a class="btn btn-outline-primary" href="?round=1"><i class="bi bi-arrow-counterclockwise me-1"></i>Back to the top pick</a>{% endif %}
+  {% endif %}
+  <a class="btn btn-outline-primary" href="{% url quiz_url %}?again={{ prediction.pk }}"><i class="bi bi-sliders me-1"></i>Change answers</a>
+</div>
+{% else %}
+<div class="card shadow-sm"><div class="empty-state"><i class="bi bi-search"></i>No books matched these answers.{% if not user.is_staff %} You may have read them all already!{% endif %}<br>
+  <a class="btn btn-outline-primary mt-3" href="{% url quiz_url %}?again={{ prediction.pk }}">Change answers</a></div></div>
+{% endif %}
+
+<p class="small text-body-secondary mt-4 mb-0"><i class="bi bi-info-circle me-1"></i>Your answers choose the shelf; a machine learning model trained on thousands of Goodreads readers' ratings picks the books from it that {% if user.is_staff %}the reader is{% else %}you're{% endif %} most likely to rate 4–5 stars.</p>
+{% endblock %}

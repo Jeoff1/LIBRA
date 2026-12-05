@@ -10,6 +10,7 @@ from apps.books import recommender
 from apps.books.models import Book
 from apps.loans.models import Loan
 from apps.members.models import Member
+from apps.taste.models import TastePrediction
 
 from .forms import PasswordChangeForm
 
@@ -90,6 +91,7 @@ def dashboard(request):
             "stats": stats,
             "most_borrowed": most_borrowed,
             "overdue": overdue[:5],
+            "recent_picks": TastePrediction.objects.select_related("member")[:5],
             "greeting": time_greeting(),
             "today": timezone.localdate(),
         },

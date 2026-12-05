@@ -10,6 +10,7 @@
   <div class="d-flex flex-wrap gap-2">
     <a class="btn btn-outline-primary" href="{% url 'member_create' %}"><i class="bi bi-person-plus me-1"></i>Add member</a>
     <a class="btn btn-outline-primary" href="{% url 'book_create' %}"><i class="bi bi-journal-plus me-1"></i>Add book</a>
+    <a class="btn btn-success" href="{% url 'taste_quiz' %}"><i class="bi bi-magic me-1"></i>Can't decide?</a>
   </div>
 </div>
 
@@ -76,6 +77,34 @@
         </ul>
         {% else %}
         <div class="empty-state"><i class="bi bi-check2-circle"></i>Nothing is overdue. Nice.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-12">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h5 mb-0"><i class="bi bi-magic text-success me-1"></i>Latest "Can't decide?" picks</h2>
+          <a class="small fw-semibold" href="{% url 'taste_history' %}">See all <i class="bi bi-arrow-right"></i></a>
+        </div>
+        {% if recent_picks %}
+        <ul class="list-unstyled mb-0">
+          {% for prediction in recent_picks %}
+          {% with top=prediction.top_pick %}
+          <li class="d-flex align-items-center gap-3 py-2 {% if not forloop.last %}border-bottom{% endif %}">
+            {% if top %}{% include "books/_cover.html" with book=top.book size="sm" %}{% endif %}
+            <div class="flex-grow-1 min-w-0 lh-sm">
+              <a class="fw-semibold text-decoration-none" href="{{ prediction.get_absolute_url }}">{{ prediction.member|default:"No member" }}</a>
+              <div class="small text-body-secondary text-truncate">{{ prediction.genre_labels|join:", " }}{% if top %} · top pick: {{ top.book.title }}{% endif %}</div>
+            </div>
+            <small class="text-body-secondary text-nowrap">{{ prediction.created_at|timesince }} ago</small>
+          </li>
+          {% endwith %}
+          {% endfor %}
+        </ul>
+        {% else %}
+        <div class="empty-state"><i class="bi bi-magic"></i>No one has taken the quiz yet.</div>
         {% endif %}
       </div>
     </div>

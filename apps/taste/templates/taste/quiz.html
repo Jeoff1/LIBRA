@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Can't decide?{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="h3 mb-0"><i class="bi bi-magic text-success me-2"></i>Can't decide?</h1>
+    <p>{% if user.is_staff %}Help a member find their next book: answer four questions with them{% else %}Answer four quick questions{% endif %}, and LIBRA's model picks books {% if user.is_staff %}they're{% else %}you're{% endif %} likely to love.</p>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-xl-8">
+    {% if not ready %}
+    <div class="alert alert-secondary"><i class="bi bi-info-circle me-1"></i>The picks model isn't ready yet. {% if user.is_staff %}Run <code>python manage.py train_taste_model</code> to train it.{% else %}Check back soon.{% endif %}</div>
+    {% endif %}
+    <form method="post" class="card shadow-sm" novalidate>
+      {% csrf_token %}
+      <div class="card-body p-4">
+        {% if member_field %}
+        <div class="mb-4">
+          <label class="form-label" for="{{ member_field.id_for_label }}">{{ member_field.label }}</label>
+          {{ member_field }}
+          {% for error in member_field.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+          <div class="form-text">{{ member_field.help_text }}</div>
+        </div>
+        {% endif %}
+        {% include "taste/_quiz_fields.html" with fields=quiz_fields %}
+        <div class="d-flex flex-wrap gap-2 align-items-center mt-2">
+          <button class="btn btn-success btn-lg" type="submit" {% if not ready %}disabled{% endif %}><i class="bi bi-stars me-1"></i>Find my book</button>
+          <span class="small text-body-secondary">{% if user.is_staff %}Books the member has borrowed or rated are left out.{% else %}Books you've borrowed or rated are left out.{% endif %}</span>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div class="col-xl-4">
+    <div class="card shadow-sm"><div class="card-body p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h5 mb-0">{% if user.is_staff %}Recent picks{% else %}Your past picks{% endif %}</h2>
+        {% if recent %}<a class="small fw-semibold" href="{% url history_url %}">See all <i class="bi bi-arrow-right"></i></a>{% endif %}
+      </div>
+      {% if recent %}
+      <ul class="list-unstyled mb-0">
+        {% for prediction in recent %}
+        {% with top=prediction.top_pick %}
+        <li class="d-flex align-items-center gap-3 py-2 {% if not forloop.last %}border-bottom{% endif %}">
+          {% if top %}{% include "books/_cover.html" with book=top.book size="sm" %}{% endif %}
+          <div class="flex-grow-1 min-w-0 lh-sm">
+            <a class="fw-semibold text-decoration-none" href="{% url result_url prediction.pk %}">{{ prediction.genre_labels|join:", " }}</a>
+            <div class="small text-body-secondary text-truncate">{% if user.is_staff %}{{ prediction.member|default:"No member" }} · {% endif %}{{ prediction.created_at|date:"j M, H:i" }}</div>
+          </div>
+        </li>
+        {% endwith %}
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="text-body-secondary mb-0">{% if user.is_staff %}No one has taken the quiz yet.{% else %}Your picks will be saved here, so you can come back to them.{% endif %}</p>
+      {% endif %}
+    </div></div>
+  </div>
+</div>
+{% endblock %}

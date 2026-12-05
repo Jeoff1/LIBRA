@@ -22,6 +22,7 @@
     <div class="d-flex flex-wrap gap-2 mt-3 mt-md-0">
       <a class="btn btn-success" href="{% url 'loan_create' %}?member={{ member.pk }}"><i class="bi bi-box-arrow-up-right me-1"></i>Lend a book</a>
       <a class="btn btn-outline-success" href="{% url 'rating_create' %}?member={{ member.pk }}"><i class="bi bi-star me-1"></i>Add rating</a>
+      <a class="btn btn-outline-success" href="{% url 'taste_quiz' %}?member={{ member.pk }}"><i class="bi bi-magic me-1"></i>Can't decide?</a>
       <a class="btn btn-outline-primary" href="{% url 'member_account' member.pk %}"><i class="bi bi-key me-1"></i>{% if member.user %}Login{% else %}Give login{% endif %}</a>
       <a class="btn btn-outline-primary" href="{% url 'member_update' member.pk %}" title="Edit"><i class="bi bi-pencil"></i><span class="visually-hidden">Edit</span></a>
       <a class="btn btn-outline-danger" href="{% url 'member_delete' member.pk %}" title="Delete"><i class="bi bi-trash"></i><span class="visually-hidden">Delete</span></a>

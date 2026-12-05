@@ -7,6 +7,7 @@
     <h1 class="h3 mb-0">Browse books</h1>
     <p>{{ page_obj.paginator.count|intcomma }} {% if q or available %}matching{% else %}in the catalogue{% endif %}</p>
   </div>
+  <a class="btn btn-success" href="{% url 'my_taste_quiz' %}"><i class="bi bi-magic me-1"></i>Can't decide?</a>
 </div>
 
 <form method="get" class="card shadow-sm mb-4">

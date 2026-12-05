@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{% if user.is_staff %}Picks history{% else %}My past picks{% endif %}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb">
+  <li class="breadcrumb-item"><a href="{% url quiz_url %}">Can't decide?</a></li>
+  <li class="breadcrumb-item active" aria-current="page">History</li>
+</ol></nav>
+
+<div class="page-header">
+  <div>
+    <h1 class="h3 mb-0">{% if not user.is_staff %}My past picks{% elif for_member %}Picks for {{ for_member }}{% else %}Picks history{% endif %}</h1>
+    <p>{{ page_obj.paginator.count }} quiz{{ page_obj.paginator.count|pluralize:"zes" }}{% if for_member %} · <a href="{% url history_url %}">show everyone's</a>{% endif %}</p>
+  </div>
+  <a class="btn btn-success" href="{% url quiz_url %}{% if for_member %}?member={{ for_member.pk }}{% endif %}"><i class="bi bi-magic me-1"></i>Take the quiz</a>
+</div>
+
+{% if page_obj.object_list %}
+<div class="card shadow-sm"><div class="table-responsive">
+  <table class="table table-hover align-middle mb-0">
+    <thead><tr>
+      <th>When</th>
+      {% if user.is_staff %}<th>Member</th>{% endif %}
+      <th>Genres</th>
+      <th>Top pick</th>
+      <th class="text-end">Picks</th>
+    </tr></thead>
+    <tbody>
+      {% for prediction in page_obj.object_list %}
+      {% with top=prediction.top_pick %}
+      <tr>
+        <td class="text-nowrap"><a href="{% url result_url prediction.pk %}">{{ prediction.created_at|date:"j M Y, H:i" }}</a></td>
+        {% if user.is_staff %}<td>{% if prediction.member %}<a href="{% url history_url %}?member={{ prediction.member.pk }}">{{ prediction.member }}</a>{% else %}<span class="text-body-secondary">No member</span>{% endif %}</td>{% endif %}
+        <td>{{ prediction.genre_labels|join:", " }}</td>
+        <td>{% if top %}{{ top.book.title|truncatechars:50 }} <span class="badge text-bg-primary">{{ top.percent }}%</span>{% else %}<span class="text-body-secondary">none</span>{% endif %}</td>
+        <td class="text-end">{{ prediction.picks.count }}</td>
+      </tr>
+      {% endwith %}
+      {% endfor %}
+    </tbody>
+  </table>
+</div></div>
+<div class="mt-4">{% include "includes/pagination.html" %}</div>
+{% else %}
+<div class="card shadow-sm"><div class="empty-state"><i class="bi bi-magic"></i>No picks yet.</div></div>
+{% endif %}
+{% endblock %}

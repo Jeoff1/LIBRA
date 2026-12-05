@@ -11,12 +11,14 @@ A small library system built with Django and MySQL/MariaDB. Librarians log in to
 - **Overdue list**: loans still out after their due date.
 - **Ratings**: a member's 1–5 rating for a book they borrowed, one per member and book.
 - **Recommendations**: "Similar books" on each book page, and "Recommended for this member" on each member page.
-- **Dashboard**: counts of books, members, active and overdue loans, plus the 5 most borrowed books.
+- **Can't decide?**: a four-question taste quiz (genres, standalone or series, when it was written, bestseller or hidden gem). A machine learning model picks the books the reader is most likely to rate 4–5 stars. "Show me others" goes through up to 25 picks, five at a time. Every quiz and its picks are saved as history. Members take it themselves; librarians take it with a member at the desk (or with no member) and see everyone's history.
+- **Dashboard**: counts of books, members, active and overdue loans, the 5 most borrowed books and the latest "Can't decide?" picks.
 - **Member portal** at `/my/`, with its own sidebar:
   - **My dashboard**: books on loan, their ratings, and "Recommended for you".
   - **My loans** (`/my/loans/`): books on loan now, plus every book they've returned.
   - **Due dates** (`/my/dues/`): books still out, grouped into overdue, due in the next 3 days, and due later. The sidebar badge counts the member's own overdue books.
   - **Browse books**: a catalogue they can search, and book pages showing availability and similar books.
+  - **Can't decide?** (`/my/cant-decide/`): the taste quiz, their picks, and their past picks.
 
 ### Who can log in
 
@@ -92,11 +94,11 @@ LIBRA/
 │   ├── books.csv
 │   ├── book_tags.csv
 │   ├── tags.csv
-│   └── ratings.csv      (not used, but harmless to keep)
+│   └── ratings.csv      (used by train_taste_model)
 └── manage.py
 ```
 
-The app reads `books.csv`, `book_tags.csv` and `tags.csv`. If the zip puts them in a subfolder, move them up into `data/` directly.
+The app reads `books.csv`, `book_tags.csv`, `tags.csv` and `ratings.csv`. If the zip puts them in a subfolder, move them up into `data/` directly.
 
 ### 5. Build the database and the recommender
 
@@ -104,6 +106,7 @@ The app reads `books.csv`, `book_tags.csv` and `tags.csv`. If the zip puts them 
 python manage.py migrate
 python manage.py import_books        # loads the 10,000 books; safe to run again
 python manage.py train_recommender   # takes a few seconds; prints a sanity check
+python manage.py train_taste_model   # about 15 seconds; prints accuracy and example picks
 python manage.py seed_demo           # optional: 20 demo members with loans and ratings
 python manage.py createsuperuser     # your librarian login
 python manage.py runserver
@@ -126,6 +129,31 @@ python manage.py test
 
 If `similar_books.joblib` is missing, the pages still work and show "Recommendations not trained yet." Run `train_recommender` again any time; the app picks up the new file automatically.
 
+## How "Can't decide?" works
+
+It follows the W8-10 lesson on putting a machine learning model into Django:
+
+| Lesson step | In LIBRA |
+|---|---|
+| Train on a real dataset (`train.py`) | `python manage.py train_taste_model` (`apps/taste/management/commands/`) |
+| Pick the features | `FEATURES` in `apps/taste/features.py`, used by both training and prediction, so the order always matches |
+| Split, train, check accuracy | `train_test_split` (80/20), `RandomForestClassifier`, `accuracy_score` |
+| Save with joblib | `ml_models/taste_model.pkl` |
+| Load it in Django | `apps/taste/predictor.py`, loaded once and reloaded only when the file changes |
+| Prediction model | `TastePrediction` (the answers) and `TastePick` (the books, best first) |
+| Prediction form | `TasteForm` in `apps/taste/forms.py` |
+| Receive input, predict, save, display | `apps/taste/views.py` |
+
+**What the model learns.** Each training example is one reader and one book from `ratings.csv`. The label is whether the reader rated the book 4 or 5 stars. Each reader's ratings are split in half. The first half shows their taste: the genres of the books they liked, and whether those were mostly series, classics or bestsellers. Those are the same things the quiz asks. The second half are the books to predict, so the model never sees the answer in its inputs. Book features are the genres (groups of Goodreads tags), series or standalone, era, popularity and average rating.
+
+**Length.** goodbooks-10k has no page counts, so the quiz asks about things the dataset does have: standalone or series, when it was written, and bestseller or hidden gem.
+
+**From answers to picks.** The answers choose the shelf: books in the chosen genres that match the other answers. The model then ranks that shelf by how likely the reader is to rate each book 4–5 stars. With several genres chosen, the genres take turns so one can't crowd out the others. If fewer than 25 books match every answer, answers are relaxed one at a time, in this order: popularity, era, series, then genre. The results page says which answers were relaxed. Books the member has borrowed or rated are left out. So are later books in a series (start at #1), box sets and omnibus editions, books not in English, and comics unless the reader chose them.
+
+**Accuracy.** Training prints the model's accuracy next to the score from always guessing "liked" (about 0.68 against 0.66). Most readers like most of the books they choose to read, so the main thing the model learns is which books readers tend to love. The quiz answers then point it at the right shelf.
+
+Books a librarian adds by hand have no dataset features, so they aren't suggested. If `taste_model.pkl` is missing, the quiz page says the picks aren't ready yet.
+
 ### Notes on the dataset
 
 - In `books.csv`, the column `book_id` is the Goodreads ID; it matches `goodreads_book_id` in `book_tags.csv`. LIBRA stores it as `Book.goodreads_book_id`. (The `id` column is a separate 1–10000 numbering used only by `ratings.csv`.)
@@ -145,12 +173,14 @@ apps/
   members/       Member model and pages
   loans/         Loan and Rating models, borrow/return, overdue list, ratings
   portal/        the member portal at /my/: dashboard, catalogue, book pages
+  taste/         "Can't decide?": features.py, train_taste_model, predictor.py,
+                 the quiz form, TastePrediction/TastePick history
 templates/       app layout (sidebar + top bar), login and password pages, 403 page,
                  shared form/pagination/delete pages
 static/css/      libra.css: the LIBRA theme on top of Bootstrap 5
 static/images/   logos (originals plus light/dark and name-only variants)
 data/            goodbooks-10k CSVs (not in git)
-ml_models/       trained recommender (not in git)
+ml_models/       trained recommender and taste model (not in git)
 ```
 
 ## Design

@@ -372,6 +372,34 @@ code { color: var(--libra-brown-700); background: var(--libra-cream-200); paddin
 .site-footer img { height: 84px; }
 .site-footer a { color: var(--libra-cream); }
 
+/* "Can't decide?" quiz and picks */
+.quiz-step { border: 0; padding: 0; margin: 0 0 1.75rem; }
+.quiz-question { display: flex; align-items: center; gap: 0.6rem; font-size: 1.05rem; font-weight: 700; color: var(--libra-brown-900); margin-bottom: 0.75rem; }
+.quiz-num {
+  display: inline-flex; align-items: center; justify-content: center; flex: none; width: 1.9rem; height: 1.9rem; border-radius: 50%;
+  background: var(--libra-sage); color: var(--libra-brown-900); font-family: var(--libra-serif); font-size: 1.1rem;
+}
+.quiz-options { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.btn-quiz {
+  --bs-btn-color: var(--libra-brown); --bs-btn-bg: #fffdf9; --bs-btn-border-color: var(--libra-line);
+  --bs-btn-hover-color: var(--libra-brown-900); --bs-btn-hover-bg: var(--libra-cream-200); --bs-btn-hover-border-color: var(--libra-sage-600);
+  --bs-btn-active-color: var(--libra-cream); --bs-btn-active-bg: var(--libra-brown); --bs-btn-active-border-color: var(--libra-brown);
+  border-radius: 999px; padding: 0.45rem 1rem;
+}
+.btn-check:focus-visible + .btn-quiz { box-shadow: 0 0 0 0.25rem rgba(163, 177, 138, 0.45); }
+.top-pick {
+  padding: 2rem; border-radius: 1.25rem; color: var(--libra-cream); box-shadow: var(--libra-shadow-lg);
+  background:
+    radial-gradient(500px 300px at 100% 0%, rgba(163, 177, 138, 0.28), transparent 60%),
+    linear-gradient(160deg, var(--libra-brown) 0%, var(--libra-brown-900) 100%);
+}
+.top-pick-label { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--libra-sage); }
+.top-pick-title { font-family: var(--libra-serif); font-weight: 700; font-size: clamp(1.8rem, 3vw, 2.5rem); line-height: 1.1; color: #fff; margin: 0.35rem 0; }
+.top-pick-author { font-size: 1.05rem; color: rgba(241, 231, 211, 0.8); margin-bottom: 1rem; }
+.top-pick-score { font-family: var(--libra-serif); font-weight: 700; font-size: 2.6rem; line-height: 1; color: var(--libra-sage); }
+.match-meter { height: 0.5rem; max-width: 22rem; background: rgba(241, 231, 211, 0.15); }
+.match-meter .progress-bar { background: var(--libra-sage); }
+
 /* Login */
 .login-shell { min-height: 100vh; display: flex; }
 .login-brand {
