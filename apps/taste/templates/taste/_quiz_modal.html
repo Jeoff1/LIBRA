@@ -11,7 +11,7 @@
       </div>
       <div class="modal-body">
         {% if not ready %}
-        <div class="alert alert-secondary"><i class="bi bi-info-circle me-1"></i>The picks model isn't ready yet. {% if user.is_staff %}Run <code>python manage.py train_taste_model</code> to train it.{% else %}Check back soon.{% endif %}</div>
+        <div class="alert alert-secondary"><i class="bi bi-info-circle me-1"></i>The suggestion model isn't ready yet. {% if user.is_staff %}Run <code>python manage.py train_taste_model</code> to train it.{% else %}Check back soon.{% endif %}</div>
         {% endif %}
         {% if member_field %}
         <div class="mb-4">
@@ -23,7 +23,7 @@
         {% include "taste/_quiz_fields.html" with fields=quiz_fields %}
       </div>
       <div class="modal-footer justify-content-between">
-        <a class="small fw-semibold" href="{{ history_url }}"><i class="bi bi-clock-history me-1"></i>{% if user.is_staff %}Picks history{% else %}For You{% endif %}</a>
+        <a class="small fw-semibold" href="{{ history_url }}"><i class="bi bi-clock-history me-1"></i>{% if user.is_staff %}Suggestion history{% else %}For You{% endif %}</a>
         <div class="d-flex gap-2">
           <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Cancel</button>
           <button class="btn btn-success" type="submit" {% if not ready %}disabled{% endif %}><i class="bi bi-stars me-1"></i>Find my book</button>

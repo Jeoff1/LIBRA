@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {% load taste %}
-{% block title %}{% if user.is_staff %}Picks history{% else %}For You{% endif %}{% endblock %}
+{% block title %}{% if user.is_staff %}Suggestion history{% else %}For You{% endif %}{% endblock %}
 {% block content %}
 <div class="page-header">
   <div>
-    <h1 class="h3 mb-0">{% if not user.is_staff %}For You{% elif for_member %}Picks for {{ for_member }}{% else %}Picks history{% endif %}</h1>
+    <h1 class="h3 mb-0">{% if not user.is_staff %}For You{% elif for_member %}Suggestions for {{ for_member }}{% else %}Suggestion history{% endif %}</h1>
     <p>{{ page_obj.paginator.count }} suggestion{{ page_obj.paginator.count|pluralize }}{% if for_member %} · <a href="{% url history_url %}">show everyone's</a>{% endif %}</p>
   </div>
   <button class="btn btn-success" type="button" data-bs-toggle="modal" data-bs-target="#tasteQuizModal"><i class="bi bi-magic me-1"></i>Suggest another</button>
@@ -18,7 +18,7 @@
       {% if user.is_staff %}<th>Member</th>{% endif %}
       <th>Genres</th>
       <th>Top pick</th>
-      <th class="text-end">Picks</th>
+      <th class="text-end">Suggestions</th>
     </tr></thead>
     <tbody>
       {% for prediction in page_obj.object_list %}
@@ -37,7 +37,7 @@
 </div></div>
 <div class="mt-4">{% include "includes/pagination.html" %}</div>
 {% else %}
-<div class="card shadow-sm"><div class="empty-state"><i class="bi bi-magic"></i>No picks yet.</div></div>
+<div class="card shadow-sm"><div class="empty-state"><i class="bi bi-magic"></i>No suggestions yet.</div></div>
 {% endif %}
 {% taste_quiz_modal member=for_member %}
 {% endblock %}

@@ -46,7 +46,7 @@ class TastePrediction(models.Model):
 
     def __str__(self):
         who = self.member or "a visitor"
-        return f"Picks for {who}: {', '.join(self.genre_labels)}"
+        return f"Suggestions for {who}: {', '.join(self.genre_labels)}"
 
     @property
     def genre_keys(self):

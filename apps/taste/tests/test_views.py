@@ -174,7 +174,7 @@ class LibrarianQuizTests(TasteModelMixin, TestCase):
         self.assertEqual(prediction.member, self.ann)
         self.assertEqual(prediction.asked_by, self.librarian)
         result = self.client.get(response.url)
-        self.assertContains(result, "Picks for Ann Lee")
+        self.assertContains(result, "Suggestions for Ann Lee")
 
     def test_quiz_without_a_member(self):
         self.client.post(reverse("taste_quiz"), quiz_data(genres=["mystery"]))
@@ -189,14 +189,14 @@ class LibrarianQuizTests(TasteModelMixin, TestCase):
         self.client.force_login(self.librarian)
         self.assertContains(
             self.client.get(reverse("taste_result", args=[prediction.pk])),
-            "Picks for Ann Lee",
+            "Suggestions for Ann Lee",
         )
         history = self.client.get(reverse("taste_history"))
         self.assertContains(history, "Ann Lee")
         filtered = self.client.get(reverse("taste_history"), {"member": self.ann.pk})
-        self.assertContains(filtered, "Picks for Ann Lee")
+        self.assertContains(filtered, "Suggestions for Ann Lee")
         dashboard = self.client.get(reverse("dashboard"))
-        self.assertContains(dashboard, 'Latest "Can\'t decide?" picks')
+        self.assertContains(dashboard, 'Latest "Can\'t decide?" suggestions')
         self.assertContains(dashboard, prediction.top_pick.book.title)
 
     def test_member_page_opens_the_quiz_for_that_member(self):

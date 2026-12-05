@@ -11,7 +11,7 @@
 <div class="row g-4">
   <div class="col-xl-8">
     {% if not ready %}
-    <div class="alert alert-secondary"><i class="bi bi-info-circle me-1"></i>The picks model isn't ready yet. {% if user.is_staff %}Run <code>python manage.py train_taste_model</code> to train it.{% else %}Check back soon.{% endif %}</div>
+    <div class="alert alert-secondary"><i class="bi bi-info-circle me-1"></i>The suggestion model isn't ready yet. {% if user.is_staff %}Run <code>python manage.py train_taste_model</code> to train it.{% else %}Check back soon.{% endif %}</div>
     {% endif %}
     <form method="post" class="card shadow-sm" data-taste-quiz data-max-genres="3" novalidate>
       {% csrf_token %}
@@ -36,7 +36,7 @@
   <div class="col-xl-4">
     <div class="card shadow-sm"><div class="card-body p-4">
       <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2 class="h5 mb-0">{% if user.is_staff %}Recent picks{% else %}For You{% endif %}</h2>
+        <h2 class="h5 mb-0">{% if user.is_staff %}Recent suggestions{% else %}For You{% endif %}</h2>
         {% if recent %}<a class="small fw-semibold" href="{% url history_url %}">See all <i class="bi bi-arrow-right"></i></a>{% endif %}
       </div>
       {% if recent %}
@@ -54,7 +54,7 @@
         {% endfor %}
       </ul>
       {% else %}
-      <p class="text-body-secondary mb-0">{% if user.is_staff %}No one has taken the quiz yet.{% else %}Your picks will be saved here, so you can come back to them.{% endif %}</p>
+      <p class="text-body-secondary mb-0">{% if user.is_staff %}No one has taken the quiz yet.{% else %}Your suggestions will be saved here, so you can come back to them.{% endif %}</p>
       {% endif %}
     </div></div>
   </div>

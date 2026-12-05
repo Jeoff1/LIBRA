@@ -12,7 +12,7 @@ A small library system built with Django and MySQL/MariaDB. Librarians log in to
 - **Ratings**: a member's 1–5 rating for a book they borrowed, one per member and book.
 - **Recommendations**: "Similar books" on each book page, and "Recommended for this member" on each member page.
 - **Can't decide?**: a four-question taste quiz (genres, standalone or series, when it was written, bestseller or hidden gem). A machine learning model picks the books the reader is most likely to rate 4–5 stars. "Show me others" goes through up to 25 picks, five at a time. Every quiz and its picks are saved as history. Members take it themselves; librarians take it with a member at the desk (or with no member) and see everyone's history.
-- **Dashboard**: counts of books, members, active and overdue loans, the 5 most borrowed books and the latest "Can't decide?" picks.
+- **Dashboard**: counts of books, members, active and overdue loans, the 5 most borrowed books and the latest "Can't decide?" suggestions.
 - **Member portal** at `/my/`, with its own sidebar:
   - **My dashboard**: books on loan, their ratings, "For You" (their latest "Can't decide?" results) and "Recommendations".
   - **My loans** (`/my/loans/`): books on loan now, plus every book they've returned.
@@ -152,7 +152,7 @@ It follows the W8-10 lesson on putting a machine learning model into Django:
 
 **Accuracy.** Training prints the model's accuracy next to the score from always guessing "liked" (about 0.68 against 0.66). Most readers like most of the books they choose to read, so the main thing the model learns is which books readers tend to love. The quiz answers then point it at the right shelf.
 
-Books a librarian adds by hand have no dataset features, so they aren't suggested. If `taste_model.pkl` is missing, the quiz page says the picks aren't ready yet.
+Books a librarian adds by hand have no dataset features, so they aren't suggested. If `taste_model.pkl` is missing, the quiz page says the suggestion model isn't ready yet.
 
 ### Notes on the dataset
 

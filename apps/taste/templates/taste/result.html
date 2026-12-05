@@ -1,15 +1,15 @@
 {% extends "base.html" %}
 {% load taste %}
-{% block title %}Your picks{% endblock %}
+{% block title %}Your suggestions{% endblock %}
 {% block content %}
 <nav aria-label="breadcrumb"><ol class="breadcrumb">
-  <li class="breadcrumb-item"><a href="{% url history_url %}">{% if user.is_staff %}Picks history{% else %}For You{% endif %}</a></li>
+  <li class="breadcrumb-item"><a href="{% url history_url %}">{% if user.is_staff %}Suggestion history{% else %}For You{% endif %}</a></li>
   <li class="breadcrumb-item active" aria-current="page">{{ prediction.created_at|date:"j M Y, H:i" }}</li>
 </ol></nav>
 
 <div class="page-header">
   <div>
-    <h1 class="h3 mb-0">{% if user.is_staff %}{% if prediction.member %}Picks for {{ prediction.member }}{% else %}Picks{% endif %}{% else %}Your picks{% endif %}</h1>
+    <h1 class="h3 mb-0">{% if user.is_staff %}{% if prediction.member %}Suggestions for {{ prediction.member }}{% else %}Suggestions{% endif %}{% else %}Your suggestions{% endif %}</h1>
     <p class="d-flex flex-wrap gap-1 align-items-center">
       {% for label in prediction.genre_labels %}<span class="tag-chip mb-0">{{ label }}</span>{% endfor %}
       <span class="tag-chip mb-0">{{ prediction.get_wants_series_display }}</span>
@@ -25,7 +25,7 @@
 
 {% if prediction.relaxed_list %}
 <div class="alert alert-secondary d-flex gap-2"><i class="bi bi-info-circle"></i>
-  <div>Not enough books matched every answer, so these picks don't follow: {{ prediction.relaxed_list|join:", " }}.</div>
+  <div>Not enough books matched every answer, so these suggestions don't follow: {{ prediction.relaxed_list|join:", " }}.</div>
 </div>
 {% endif %}
 
