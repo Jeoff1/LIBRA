@@ -54,7 +54,7 @@ class MemberQuizTests(TasteModelMixin, TestCase):
 
     def test_dashboard_shows_my_quiz_suggestions(self):
         response = self.client.get(reverse("my_dashboard"))
-        self.assertContains(response, "Your quiz suggestions")
+        self.assertContains(response, "For You")
         self.assertContains(response, "No suggestions yet.")
         self.assertNotContains(response, reverse("my_taste_history"))
 

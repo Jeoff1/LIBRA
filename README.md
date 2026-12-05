@@ -14,7 +14,7 @@ A small library system built with Django and MySQL/MariaDB. Librarians log in to
 - **Can't decide?**: a four-question taste quiz (genres, standalone or series, when it was written, bestseller or hidden gem). A machine learning model picks the books the reader is most likely to rate 4–5 stars. "Show me others" goes through up to 25 picks, five at a time. Every quiz and its picks are saved as history. Members take it themselves; librarians take it with a member at the desk (or with no member) and see everyone's history.
 - **Dashboard**: counts of books, members, active and overdue loans, the 5 most borrowed books and the latest "Can't decide?" picks.
 - **Member portal** at `/my/`, with its own sidebar:
-  - **My dashboard**: books on loan, their ratings, and "Recommended for you".
+  - **My dashboard**: books on loan, their ratings, "For You" (their latest "Can't decide?" results) and "Recommendations".
   - **My loans** (`/my/loans/`): books on loan now, plus every book they've returned.
   - **Due dates** (`/my/dues/`): books still out, grouped into overdue, due in the next 3 days, and due later. The sidebar badge counts the member's own overdue books.
   - **Browse books**: a catalogue they can search, sort and filter by genre (the same genres as "Can't decide?"), and book pages showing availability, genres and similar books.
