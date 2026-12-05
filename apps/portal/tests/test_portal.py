@@ -121,11 +121,15 @@ class MemberDashboardTests(TestCase):
             "lib", password=PASSWORD, is_staff=True
         )
         self.client.force_login(librarian)
-        response = self.client.get(reverse("dashboard"))
+        response = self.client.get(reverse("member_list"))
         self.assertContains(response, "topbar-search")
         self.assertContains(response, '<header class="topbar">')
-        books = self.client.get(reverse("book_list"))  # has its own search box
-        self.assertNotContains(books, "topbar-search")
+        # Not on the dashboard, nor on pages with their own search box.
+        for name in ("dashboard", "book_list"):
+            with self.subTest(page=name):
+                response = self.client.get(reverse(name))
+                self.assertNotContains(response, "topbar-search")
+                self.assertContains(response, "Lend a book")
 
     def test_book_page_hides_other_members(self):
         response = self.client.get(reverse("my_book_detail", args=[self.secret.pk]))
