@@ -133,13 +133,14 @@ class MemberQuizTests(TasteModelMixin, TestCase):
         url = reverse("my_taste_result", args=[bobs.pk])
         self.assertEqual(self.client.get(url).status_code, 404)
         history = self.client.get(reverse("my_taste_history"))
-        self.assertContains(history, "0 quizzes")
+        self.assertContains(history, "0 suggestions")
 
     def test_history(self):
         self.client.post(reverse("my_taste_quiz"), quiz_data())
         response = self.client.get(reverse("my_taste_history"))
         self.assertContains(response, "My past picks")
-        self.assertContains(response, "1 quiz")
+        self.assertContains(response, "1 suggestion<")
+        self.assertContains(response, "Suggest another")
         self.assertContains(response, "Fantasy")
 
     def test_members_cannot_open_the_librarian_pages(self):

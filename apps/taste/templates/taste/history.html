@@ -5,9 +5,9 @@
 <div class="page-header">
   <div>
     <h1 class="h3 mb-0">{% if not user.is_staff %}My past picks{% elif for_member %}Picks for {{ for_member }}{% else %}Picks history{% endif %}</h1>
-    <p>{{ page_obj.paginator.count }} quiz{{ page_obj.paginator.count|pluralize:"zes" }}{% if for_member %} · <a href="{% url history_url %}">show everyone's</a>{% endif %}</p>
+    <p>{{ page_obj.paginator.count }} suggestion{{ page_obj.paginator.count|pluralize }}{% if for_member %} · <a href="{% url history_url %}">show everyone's</a>{% endif %}</p>
   </div>
-  <button class="btn btn-success" type="button" data-bs-toggle="modal" data-bs-target="#tasteQuizModal"><i class="bi bi-magic me-1"></i>Take the quiz</button>
+  <button class="btn btn-success" type="button" data-bs-toggle="modal" data-bs-target="#tasteQuizModal"><i class="bi bi-magic me-1"></i>Suggest another</button>
 </div>
 
 {% if page_obj.object_list %}
