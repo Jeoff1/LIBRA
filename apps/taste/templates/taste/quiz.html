@@ -36,7 +36,7 @@
   <div class="col-xl-4">
     <div class="card shadow-sm"><div class="card-body p-4">
       <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2 class="h5 mb-0">{% if user.is_staff %}Recent picks{% else %}Your past picks{% endif %}</h2>
+        <h2 class="h5 mb-0">{% if user.is_staff %}Recent picks{% else %}For You{% endif %}</h2>
         {% if recent %}<a class="small fw-semibold" href="{% url history_url %}">See all <i class="bi bi-arrow-right"></i></a>{% endif %}
       </div>
       {% if recent %}

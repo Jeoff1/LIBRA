@@ -3,7 +3,7 @@
 {% block title %}Your picks{% endblock %}
 {% block content %}
 <nav aria-label="breadcrumb"><ol class="breadcrumb">
-  <li class="breadcrumb-item"><a href="{% url history_url %}">{% if user.is_staff %}Picks history{% else %}My past picks{% endif %}</a></li>
+  <li class="breadcrumb-item"><a href="{% url history_url %}">{% if user.is_staff %}Picks history{% else %}For You{% endif %}</a></li>
   <li class="breadcrumb-item active" aria-current="page">{{ prediction.created_at|date:"j M Y, H:i" }}</li>
 </ol></nav>
 

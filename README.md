@@ -18,7 +18,7 @@ A small library system built with Django and MySQL/MariaDB. Librarians log in to
   - **My loans** (`/my/loans/`): books on loan now, plus every book they've returned.
   - **Due dates** (`/my/dues/`): books still out, grouped into overdue, due in the next 3 days, and due later. The sidebar badge counts the member's own overdue books.
   - **Browse books**: a catalogue they can search, sort and filter by genre (the same genres as "Can't decide?"), and book pages showing availability, genres and similar books.
-  - **Can't decide?** (`/my/cant-decide/`): the taste quiz, their picks, and their past picks.
+  - **Can't decide?** (`/my/cant-decide/`): the taste quiz, its suggestions, and "For You", every suggestion they were given.
 
 ### Who can log in
 

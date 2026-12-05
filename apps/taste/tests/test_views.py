@@ -138,7 +138,7 @@ class MemberQuizTests(TasteModelMixin, TestCase):
     def test_history(self):
         self.client.post(reverse("my_taste_quiz"), quiz_data())
         response = self.client.get(reverse("my_taste_history"))
-        self.assertContains(response, "My past picks")
+        self.assertContains(response, ">For You</h1>")
         self.assertContains(response, "1 suggestion<")
         self.assertContains(response, "Suggest another")
         self.assertContains(response, "Fantasy")
