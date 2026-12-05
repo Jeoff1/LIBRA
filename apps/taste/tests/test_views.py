@@ -52,10 +52,10 @@ class MemberQuizTests(TasteModelMixin, TestCase):
         self.assertNotContains(response, MODAL)
         self.assertNotContains(response, f'href="{reverse("my_taste_quiz")}"')
 
-    def test_dashboard_shows_my_recent_picks(self):
+    def test_dashboard_shows_my_quiz_suggestions(self):
         response = self.client.get(reverse("my_dashboard"))
-        self.assertContains(response, "Your recent picks")
-        self.assertContains(response, "No picks yet.")
+        self.assertContains(response, "Your quiz suggestions")
+        self.assertContains(response, "No suggestions yet.")
         self.assertNotContains(response, reverse("my_taste_history"))
 
         for genre in ("fantasy", "romance", "mystery", "scifi"):
