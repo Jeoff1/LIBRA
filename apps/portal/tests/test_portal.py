@@ -108,6 +108,25 @@ class MemberDashboardTests(TestCase):
         # The library-wide overdue badge is for librarians only.
         self.assertNotIn("overdue_count", response.context)
 
+    def test_no_top_search_bar_for_members(self):
+        # Members search on Browse books; the top bar is only the phone menu.
+        for name in ("my_dashboard", "my_loan_list", "my_due_list", "my_book_list"):
+            with self.subTest(page=name):
+                response = self.client.get(reverse(name))
+                self.assertNotContains(response, "topbar-search")
+                self.assertContains(response, '<header class="topbar d-lg-none">')
+
+    def test_librarians_keep_the_top_search_bar(self):
+        librarian = get_user_model().objects.create_user(
+            "lib", password=PASSWORD, is_staff=True
+        )
+        self.client.force_login(librarian)
+        response = self.client.get(reverse("dashboard"))
+        self.assertContains(response, "topbar-search")
+        self.assertContains(response, '<header class="topbar">')
+        books = self.client.get(reverse("book_list"))  # has its own search box
+        self.assertNotContains(books, "topbar-search")
+
     def test_book_page_hides_other_members(self):
         response = self.client.get(reverse("my_book_detail", args=[self.secret.pk]))
         self.assertContains(response, "All copies on loan")

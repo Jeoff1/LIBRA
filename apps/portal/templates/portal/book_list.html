@@ -1,10 +1,6 @@
 {% extends "base.html" %}
 {% load humanize taste %}
 {% block title %}Browse books{% endblock %}
-{# This page has its own search box. #}
-{% block topbar_search %}{% endblock %}
-{# With no search box, a member's top bar is empty on wide screens: hide it. #}
-{% block topbar_class %}{% if not user.is_staff %}d-lg-none{% endif %}{% endblock %}
 {% block content %}
 <div class="page-header">
   <div>

@@ -69,16 +69,16 @@
   </div>
 
   <div class="app-main">
-    <header class="topbar {% block topbar_class %}{% endblock %}">
+    {# Members find books through Browse books, so their top bar has no search box and only shows on phones, for the menu button. #}
+    <header class="topbar{% if not user.is_staff %} d-lg-none{% endif %}">
       <button class="btn btn-outline-secondary d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-controls="sidebar" aria-label="Open menu"><i class="bi bi-list"></i></button>
       <a class="d-lg-none" href="{% url 'dashboard' %}"><img src="{% static 'images/LIBRA_Logo.svg' %}" alt="LIBRA" height="36"></a>
-      {% block topbar_search %}
-      <form class="topbar-search input-icon d-none d-sm-block" method="get" action="{% if user.is_staff %}{% url 'book_list' %}{% else %}{% url 'my_book_list' %}{% endif %}" role="search">
+      {% if user.is_staff %}{% block topbar_search %}
+      <form class="topbar-search input-icon d-none d-sm-block" method="get" action="{% url 'book_list' %}" role="search">
         <i class="bi bi-search"></i>
         <input class="form-control" type="search" name="q" placeholder="Search books by title or author" aria-label="Search books" value="{% if nav_section == 'book' %}{{ request.GET.q }}{% endif %}">
       </form>
       {% endblock %}
-      {% if user.is_staff %}
       <div class="ms-auto d-flex gap-2">
         <a class="btn btn-success" href="{% url 'loan_create' %}"><i class="bi bi-plus-lg me-1"></i><span class="d-none d-md-inline">Lend a book</span><span class="d-md-none">Lend</span></a>
       </div>
