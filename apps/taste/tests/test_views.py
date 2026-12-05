@@ -50,7 +50,34 @@ class MemberQuizTests(TasteModelMixin, TestCase):
     def test_quiz_is_not_on_the_dashboard_or_in_the_sidebar(self):
         response = self.client.get(reverse("my_dashboard"))
         self.assertNotContains(response, MODAL)
-        self.assertNotContains(response, reverse("my_taste_quiz"))
+        self.assertNotContains(response, f'href="{reverse("my_taste_quiz")}"')
+
+    def test_dashboard_shows_my_recent_picks(self):
+        response = self.client.get(reverse("my_dashboard"))
+        self.assertContains(response, "Your recent picks")
+        self.assertContains(response, "No picks yet.")
+        self.assertNotContains(response, reverse("my_taste_history"))
+
+        for genre in ("fantasy", "romance", "mystery", "scifi"):
+            self.client.post(reverse("my_taste_quiz"), quiz_data(genres=[genre]))
+        bob = make_member("Bob Ray", "bob")
+        TastePrediction.objects.create(
+            member=bob,
+            genres="horror",
+            wants_series=EITHER_SERIES,
+            wants_era=ANY_ERA,
+            wants_popularity=EITHER_POPULARITY,
+        )
+        mine = list(self.ann.taste_predictions.all())
+
+        response = self.client.get(reverse("my_dashboard"))
+        self.assertEqual(list(response.context["recent_picks"]), mine[:3])
+        self.assertContains(response, f'href="{reverse("my_taste_history")}"')
+        for prediction in mine[:3]:
+            url = reverse("my_taste_result", args=[prediction.pk])
+            self.assertContains(response, f'href="{url}"')
+            self.assertContains(response, prediction.top_pick.book.title)
+        self.assertNotContains(response, "Horror")  # Bob's quiz isn't shown
 
     def test_taking_the_quiz_saves_the_prediction_and_shows_it(self):
         response = self.client.post(

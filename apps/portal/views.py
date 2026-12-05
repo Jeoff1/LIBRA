@@ -17,6 +17,8 @@ from apps.core.decorators import member_required
 from apps.core.views import time_greeting
 from apps.loans.models import DUE_SOON_DAYS, LOAN_DAYS
 
+RECENT_PICKS = 3  # "Can't decide?" results on the dashboard
+
 
 @member_required
 def my_dashboard(request):
@@ -43,6 +45,7 @@ def my_dashboard(request):
             "on_loan": on_loan,
             "overdue": overdue,
             "ratings": ratings,
+            "recent_picks": member.taste_predictions.all()[:RECENT_PICKS],
             "recommender_ready": recommender.is_trained(),
             "recommendations": recommender.recommend_for_member(member),
         },

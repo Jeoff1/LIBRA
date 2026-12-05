@@ -72,6 +72,32 @@
       {% endif %}
     </div></div>
   </div>
+  <div class="col-12">
+    <div class="card shadow-sm"><div class="card-body p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h5 mb-0"><i class="bi bi-magic text-success me-1"></i>Your recent picks</h2>
+        {% if recent_picks %}<a class="small fw-semibold" href="{% url 'my_taste_history' %}">See all <i class="bi bi-arrow-right"></i></a>{% endif %}
+      </div>
+      {% if recent_picks %}
+      <ul class="list-unstyled mb-0">
+        {% for prediction in recent_picks %}
+        {% with top=prediction.top_pick %}
+        <li class="d-flex align-items-center gap-3 py-2 {% if not forloop.last %}border-bottom{% endif %}">
+          {% if top %}{% include "books/_cover.html" with book=top.book size="sm" %}{% endif %}
+          <div class="flex-grow-1 min-w-0 lh-sm">
+            <a class="fw-semibold text-decoration-none" href="{% url 'my_taste_result' prediction.pk %}">{% if top %}{{ top.book.title|truncatechars:50 }}{% else %}No match found{% endif %}</a>
+            <div class="small text-body-secondary text-truncate">{{ prediction.genre_labels|join:", " }}</div>
+          </div>
+          <small class="text-body-secondary text-nowrap">{{ prediction.created_at|timesince }} ago</small>
+        </li>
+        {% endwith %}
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="text-body-secondary mb-0">No picks yet. Not sure what to read next? Press <strong>Can't decide?</strong> on <a href="{% url 'my_book_list' %}">Browse books</a> and answer a few questions.</p>
+      {% endif %}
+    </div></div>
+  </div>
 </div>
 
 <h2 class="h5 mt-5 mb-1"><i class="bi bi-stars text-success me-1"></i>Recommended for you</h2>
