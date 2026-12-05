@@ -2,7 +2,7 @@
 {% block title %}{{ book.title }}{% endblock %}
 {% block content %}
 <nav aria-label="breadcrumb"><ol class="breadcrumb">
-  <li class="breadcrumb-item"><a href="{% url 'my_book_list' %}">Books</a></li>
+  <li class="breadcrumb-item"><a href="{% url 'my_book_list' %}">Browse books</a></li>
   <li class="breadcrumb-item active" aria-current="page">{{ book.title|truncatechars:50 }}</li>
 </ol></nav>
 
@@ -23,8 +23,8 @@
           <dt class="col-5 col-md-3 text-body-secondary fw-semibold">ISBN</dt><dd class="col-7 col-md-9">{{ book.isbn|default:"—" }}</dd>
           <dt class="col-5 col-md-3 text-body-secondary fw-semibold">Language</dt><dd class="col-7 col-md-9">{{ book.language_code|default:"—" }}</dd>
         </dl>
-        {% if book.tag_list %}
-        <div class="mb-3">{% for tag in book.tag_list %}<span class="tag-chip">{{ tag }}</span>{% endfor %}</div>
+        {% if genres %}
+        <div class="mb-3" aria-label="Genres">{% for key, label in genres %}<a class="tag-chip tag-link" href="{% url 'my_book_list' %}?genre={{ key }}">{{ label }}</a>{% endfor %}</div>
         {% endif %}
 
         {% if my_loan %}

@@ -5,7 +5,7 @@ A small library system built with Django and MySQL/MariaDB. Librarians log in to
 ## Features
 
 - **Landing page** at `/`: a public front page that introduces LIBRA and links to the login.
-- **Books**: list with search (title/author), year filter and pages; add, view, edit, delete.
+- **Books**: list with search (title/author), genre and year filters, and sorting (most popular first, highest rated, newest, title); add, view, edit, delete.
 - **Members**: list with search; add, view, edit, delete. A librarian can give a member a login, set a new password for it, or remove it.
 - **Loans**: lend a book (due in 14 days by default), return it, change the due date, delete. Borrowing takes a copy off the shelf and returning puts it back. Borrowing is blocked when no copies are left.
 - **Overdue list**: loans still out after their due date.
@@ -17,7 +17,7 @@ A small library system built with Django and MySQL/MariaDB. Librarians log in to
   - **My dashboard**: books on loan, their ratings, and "Recommended for you".
   - **My loans** (`/my/loans/`): books on loan now, plus every book they've returned.
   - **Due dates** (`/my/dues/`): books still out, grouped into overdue, due in the next 3 days, and due later. The sidebar badge counts the member's own overdue books.
-  - **Browse books**: a catalogue they can search, and book pages showing availability and similar books.
+  - **Browse books**: a catalogue they can search, sort and filter by genre (the same genres as "Can't decide?"), and book pages showing availability, genres and similar books.
   - **Can't decide?** (`/my/cant-decide/`): the taste quiz, their picks, and their past picks.
 
 ### Who can log in

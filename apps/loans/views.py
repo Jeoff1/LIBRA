@@ -4,9 +4,11 @@ from django.core.paginator import Paginator
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.formats import date_format
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
+from apps.books import catalogue
 from apps.books.models import Book
 from apps.core.decorators import librarian_required
 from apps.members.models import Member
@@ -76,6 +78,8 @@ def loan_create(request):
         books = Book.objects.filter(available_copies__gt=0)
         if q:
             books = books.filter(Q(title__icontains=q) | Q(authors__icontains=q))
+        # Most popular first: those are the books most often asked for.
+        books = catalogue.sort_books(books, catalogue.DEFAULT_SORT)
         page_obj = Paginator(books, 10).get_page(request.GET.get("page"))
         return render(
             request,
@@ -97,7 +101,7 @@ def loan_create(request):
         else:
             messages.success(
                 request,
-                f"Lent “{book}” to {loan.member}. Due back on {loan.due_date}.",
+                f"Lent “{book}” to {loan.member}. Due back on {date_format(loan.due_date)}.",
             )
             return redirect(loan.member)
     if request.method == "GET" and not book.available_copies:
@@ -130,7 +134,7 @@ def loan_update(request, pk):
     form = LoanUpdateForm(request.POST or None, instance=loan)
     if request.method == "POST" and form.is_valid():
         form.save()
-        messages.success(request, f"Due date changed to {loan.due_date}.")
+        messages.success(request, f"Due date changed to {date_format(loan.due_date)}.")
         return redirect(next_url)
     return render(
         request,

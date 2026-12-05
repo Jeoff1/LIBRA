@@ -11,7 +11,7 @@ from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 from django.utils import timezone
 
-from apps.books import recommender
+from apps.books import catalogue, recommender
 from apps.books.models import Book
 from apps.core.decorators import member_required
 from apps.core.views import time_greeting
@@ -94,15 +94,28 @@ def my_book_list(request):
     books = Book.objects.all()
     q = request.GET.get("q", "").strip()
     available = request.GET.get("available") == "1"
+    genre = catalogue.genre_key(request.GET.get("genre"))
+    sort = catalogue.sort_key(request.GET.get("sort"))
     if q:
         books = books.filter(Q(title__icontains=q) | Q(authors__icontains=q))
     if available:
         books = books.filter(available_copies__gt=0)
+    books = catalogue.sort_books(catalogue.filter_genre(books, genre), sort)
     page_obj = Paginator(books, 20).get_page(request.GET.get("page"))
     return render(
         request,
         "portal/book_list.html",
-        {"page_obj": page_obj, "q": q, "available": available},
+        {
+            "page_obj": page_obj,
+            "q": q,
+            "available": available,
+            "genre": genre,
+            "genre_label": dict(catalogue.GENRE_CHOICES).get(genre, ""),
+            "genres": catalogue.GENRE_CHOICES,
+            "sort": sort,
+            "sorts": catalogue.SORT_CHOICES,
+            "filtered": bool(q or available or genre),
+        },
     )
 
 
@@ -117,6 +130,7 @@ def my_book_detail(request, pk):
             "book": book,
             "my_loan": member.loans.active().filter(book=book).first(),
             "my_rating": member.ratings.filter(book=book).first(),
+            "genres": catalogue.book_genres(book),
             "recommender_ready": recommender.is_trained(),
             "similar": recommender.similar_books(book.goodreads_book_id),
         },

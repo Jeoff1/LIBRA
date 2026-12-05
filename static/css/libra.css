@@ -420,6 +420,68 @@ code { color: var(--libra-brown-700); background: var(--libra-cream-200); paddin
 .login-form-wrap { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; padding: 2rem 1.25rem; }
 .login-card { width: 100%; max-width: 400px; }
 
+/* ---------- Usability ---------- */
+/* Keyboard users can jump past the menu. */
+.skip-link {
+  position: absolute; left: 1rem; top: -4rem; z-index: 2000; padding: 0.6rem 1rem; border-radius: 0.65rem;
+  background: var(--libra-brown-900); color: var(--libra-cream); font-weight: 600; text-decoration: none; transition: top 0.15s ease;
+}
+.skip-link:focus { top: 1rem; color: #fff; }
+.app-content:focus { outline: none; }
+/* A visible focus ring on everything you can click or type in. */
+a:focus-visible, .btn:focus-visible, .form-check-input:focus-visible, .chip:focus-visible, .book-card:focus-visible {
+  outline: 3px solid var(--libra-sage-600); outline-offset: 2px; box-shadow: none;
+}
+
+/* Genre chips on Browse books. */
+.chip-row { display: flex; gap: 0.5rem; overflow-x: auto; padding: 0.85rem 1rem; background: transparent; border-top: 1px solid var(--libra-line); scrollbar-width: thin; }
+@media (min-width: 768px) { .chip-row { flex-wrap: wrap; overflow-x: visible; } }
+.chip {
+  flex: none; padding: 0.4rem 0.95rem; border-radius: 999px; border: 1px solid var(--libra-line); background: #fffdf9;
+  color: var(--libra-brown); font-size: 0.88rem; font-weight: 600; text-decoration: none; white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.chip:hover { background: var(--libra-cream-200); border-color: var(--libra-sage-600); color: var(--libra-brown-900); }
+.chip.active { background: var(--libra-brown); border-color: var(--libra-brown); color: var(--libra-cream); }
+a.tag-link { text-decoration: none; transition: background-color 0.15s ease; }
+a.tag-link:hover { background: #d3dcc4; color: var(--libra-sage-800); }
+
+/* Phones: a tab bar for the main pages, bigger tap targets, tighter cards. */
+.tabbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 1030; display: flex;
+  padding: 0.35rem 0.25rem calc(0.35rem + env(safe-area-inset-bottom));
+  background: var(--libra-brown); box-shadow: 0 -4px 18px rgba(42, 26, 17, 0.18);
+}
+.tabbar a {
+  position: relative; flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: 0.15rem;
+  min-height: 3rem; padding: 0.35rem 0.25rem; border-radius: 0.65rem; color: rgba(241, 231, 211, 0.72);
+  font-size: 0.72rem; font-weight: 600; text-decoration: none;
+}
+.tabbar a .bi { font-size: 1.25rem; line-height: 1; }
+.tabbar a.active { color: #fff; background: rgba(241, 231, 211, 0.13); }
+.tabbar-count {
+  position: absolute; top: 0.15rem; left: calc(50% + 0.4rem); min-width: 1.15rem; padding: 0 0.3rem; border-radius: 999px;
+  background: var(--libra-rust); color: #fff; font-size: 0.65rem; line-height: 1.15rem; text-align: center;
+}
+@media (max-width: 991.98px) {
+  .app-content { padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 575.98px) {
+  .app-content { padding-left: 1rem; padding-right: 1rem; padding-top: 1.25rem; }
+  .stat-card .card-body { padding: 1rem !important; gap: 0.75rem !important; }
+  .stat-icon { width: 2.25rem; height: 2.25rem; font-size: 1rem; }
+  .stat-value { font-size: 1.9rem; }
+  .stat-label { font-size: 0.68rem; letter-spacing: 0.04em; }
+  .page-header { margin-bottom: 1rem; }
+  .top-pick { padding: 1.5rem; }
+  .quiz-modal .modal-footer { flex-direction: column-reverse; align-items: stretch; gap: 0.75rem; }
+  .quiz-modal .modal-footer > div { display: grid !important; grid-template-columns: 1fr 2fr; }
+  .quiz-modal .modal-footer > a { text-align: center; }
+}
+@media (pointer: coarse) {
+  .btn-sm { min-width: 2.5rem; min-height: 2.5rem; display: inline-flex; align-items: center; justify-content: center; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }
 }

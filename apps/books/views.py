@@ -5,7 +5,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 
 from apps.core.decorators import librarian_required
 
-from . import recommender
+from . import catalogue, recommender
 from .forms import BookForm
 from .models import Book
 
@@ -15,6 +15,8 @@ def book_list(request):
     books = Book.objects.all()
     q = request.GET.get("q", "").strip()
     year = request.GET.get("year", "").strip()
+    genre = catalogue.genre_key(request.GET.get("genre"))
+    sort = catalogue.sort_key(request.GET.get("sort"))
     year_error = ""
     if q:
         books = books.filter(Q(title__icontains=q) | Q(authors__icontains=q))
@@ -23,11 +25,22 @@ def book_list(request):
             books = books.filter(publication_year=int(year))
         except ValueError:
             year_error = "The year must be a whole number, like 1997."
+    books = catalogue.sort_books(catalogue.filter_genre(books, genre), sort)
     page_obj = Paginator(books, 20).get_page(request.GET.get("page"))
     return render(
         request,
         "books/book_list.html",
-        {"page_obj": page_obj, "q": q, "year": year, "year_error": year_error},
+        {
+            "page_obj": page_obj,
+            "q": q,
+            "year": year,
+            "year_error": year_error,
+            "genre": genre,
+            "genres": catalogue.GENRE_CHOICES,
+            "sort": sort,
+            "sorts": catalogue.SORT_CHOICES,
+            "filtered": bool(q or year or genre),
+        },
     )
 
 

@@ -1,39 +1,55 @@
 {% extends "base.html" %}
 {% load humanize taste %}
 {% block title %}Browse books{% endblock %}
+{# This page has its own search box. #}
+{% block topbar_search %}{% endblock %}
+{# With no search box, a member's top bar is empty on wide screens: hide it. #}
+{% block topbar_class %}{% if not user.is_staff %}d-lg-none{% endif %}{% endblock %}
 {% block content %}
 <div class="page-header">
   <div>
     <h1 class="h3 mb-0">Browse books</h1>
-    <p>{{ page_obj.paginator.count|intcomma }} {% if q or available %}matching{% else %}in the catalogue{% endif %}</p>
+    <p>{{ page_obj.paginator.count|intcomma }} {% if genre_label %}{{ genre_label }} {% endif %}book{{ page_obj.paginator.count|pluralize }}{% if q %} matching “{{ q }}”{% endif %}{% if available %}, available now{% endif %}</p>
   </div>
   <button class="btn btn-success" type="button" data-bs-toggle="modal" data-bs-target="#tasteQuizModal"><i class="bi bi-magic me-1"></i>Can't decide?</button>
 </div>
 
-<form method="get" class="card shadow-sm mb-4">
-  <div class="card-body row g-2 align-items-center">
-    <div class="col-md-7 input-icon">
+<div class="card shadow-sm mb-4">
+  <form method="get" class="card-body row g-2 align-items-center" role="search">
+    {% if genre %}<input type="hidden" name="genre" value="{{ genre }}">{% endif %}
+    <div class="col-lg-6 input-icon">
       <i class="bi bi-search"></i>
       <input class="form-control" type="search" name="q" value="{{ q }}" placeholder="Search title or author" aria-label="Search title or author">
     </div>
-    <div class="col-6 col-md-2">
-      <div class="form-check mb-0">
-        <input class="form-check-input" type="checkbox" name="available" value="1" id="id_available" {% if available %}checked{% endif %}>
+    <div class="col-6 col-lg-3">
+      <label class="visually-hidden" for="id_sort">Sort by</label>
+      <select class="form-select" name="sort" id="id_sort" data-autosubmit>
+        {% for key, label in sorts %}<option value="{{ key }}" {% if key == sort %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-lg-auto">
+      <div class="form-check form-switch mb-0">
+        <input class="form-check-input" type="checkbox" role="switch" name="available" value="1" id="id_available" data-autosubmit {% if available %}checked{% endif %}>
         <label class="form-check-label" for="id_available">Available now</label>
       </div>
     </div>
-    <div class="col-6 col-md-3 d-flex gap-2">
+    <div class="col-12 col-lg d-flex gap-2">
       <button class="btn btn-primary flex-grow-1" type="submit">Search</button>
-      {% if q or available %}<a class="btn btn-outline-secondary" href="{% url 'my_book_list' %}" title="Clear filters"><i class="bi bi-x-lg"></i></a>{% endif %}
+      {% if filtered %}<a class="btn btn-outline-secondary" href="{% url 'my_book_list' %}"><i class="bi bi-x-lg me-1"></i>Clear</a>{% endif %}
     </div>
-  </div>
-</form>
+  </form>
+  <nav class="card-footer chip-row" aria-label="Genres">
+    <a class="chip {% if not genre %}active{% endif %}" href="{% querystring genre=None page=None %}" {% if not genre %}aria-current="true"{% endif %}>All genres</a>
+    {% for key, label in genres %}<a class="chip {% if key == genre %}active{% endif %}" href="{% querystring genre=key page=None %}" {% if key == genre %}aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}
+  </nav>
+</div>
 
 {% if page_obj.object_list %}
 {% include "books/_book_cards.html" with books=page_obj.object_list %}
 <div class="mt-4">{% include "includes/pagination.html" %}</div>
 {% else %}
-<div class="card shadow-sm"><div class="empty-state"><i class="bi bi-search"></i>No books match your search.</div></div>
+<div class="card shadow-sm"><div class="empty-state"><i class="bi bi-search"></i>No books match your search.<br>
+  <a class="btn btn-outline-primary mt-3" href="{% url 'my_book_list' %}">Clear filters</a></div></div>
 {% endif %}
 {% taste_quiz_modal %}
 {% endblock %}

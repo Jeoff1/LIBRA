@@ -45,6 +45,11 @@ class BorrowReturnTests(LoanTestCase):
         loan.refresh_from_db()
         self.assertEqual(loan.return_date, self.today)
 
+    def test_dates_read_like_15_dec_2026(self):
+        response = self.borrow(self.ann, due_date="2026-12-15")
+        self.assertContains(response, "Due back on 15 Dec 2026.")
+        self.assertNotContains(response, "2026-12-15")
+
     def test_borrow_blocked_when_no_copies_left(self):
         self.borrow(self.ann)
         self.borrow(self.bob)

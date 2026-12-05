@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="{% versioned_static 'css/libra.css' %}">
 </head>
 <body class="{% block body_class %}{% endblock %}">
+<a class="skip-link" href="#main">Skip to content</a>
 {% block body %}
 <div class="app-shell">
   <div class="sidebar-wrap">
@@ -25,29 +26,29 @@
         </div>
         <nav>
           {% if user.is_staff %}
-          <a class="sidebar-link {% if nav_section == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}"><i class="bi bi-grid-1x2"></i> Dashboard</a>
+          <a class="sidebar-link {% if nav_section == 'dashboard' %}active" aria-current="page{% endif %}" href="{% url 'dashboard' %}"><i class="bi bi-grid-1x2"></i> Dashboard</a>
           <div class="sidebar-label">Library</div>
-          <a class="sidebar-link {% if nav_section == 'book' %}active{% endif %}" href="{% url 'book_list' %}"><i class="bi bi-book"></i> Books</a>
-          <a class="sidebar-link {% if nav_section == 'member' %}active{% endif %}" href="{% url 'member_list' %}"><i class="bi bi-people"></i> Members</a>
+          <a class="sidebar-link {% if nav_section == 'book' %}active" aria-current="page{% endif %}" href="{% url 'book_list' %}"><i class="bi bi-book"></i> Books</a>
+          <a class="sidebar-link {% if nav_section == 'member' %}active" aria-current="page{% endif %}" href="{% url 'member_list' %}"><i class="bi bi-people"></i> Members</a>
           <div class="sidebar-label">Circulation</div>
-          <a class="sidebar-link {% if nav_section == 'loan' %}active{% endif %}" href="{% url 'loan_list' %}"><i class="bi bi-arrow-left-right"></i> Loans</a>
-          <a class="sidebar-link {% if nav_section == 'overdue' %}active{% endif %}" href="{% url 'loan_overdue' %}"><i class="bi bi-alarm"></i> Overdue
+          <a class="sidebar-link {% if nav_section == 'loan' %}active" aria-current="page{% endif %}" href="{% url 'loan_list' %}"><i class="bi bi-arrow-left-right"></i> Loans</a>
+          <a class="sidebar-link {% if nav_section == 'overdue' %}active" aria-current="page{% endif %}" href="{% url 'loan_overdue' %}"><i class="bi bi-alarm"></i> Overdue
             {% if overdue_count %}<span class="sidebar-count" title="{{ overdue_count }} overdue loans">{{ overdue_count }}</span>{% endif %}</a>
-          <a class="sidebar-link {% if nav_section == 'rating' %}active{% endif %}" href="{% url 'rating_list' %}"><i class="bi bi-star"></i> Ratings</a>
+          <a class="sidebar-link {% if nav_section == 'rating' %}active" aria-current="page{% endif %}" href="{% url 'rating_list' %}"><i class="bi bi-star"></i> Ratings</a>
           <div class="sidebar-label">System</div>
           <a class="sidebar-link" href="{% url 'admin:index' %}"><i class="bi bi-gear"></i> Django admin</a>
           {% else %}
           {# Members see only their own corner of the library. #}
-          <a class="sidebar-link {% if nav_section == 'dashboard' %}active{% endif %}" href="{% url 'my_dashboard' %}"><i class="bi bi-grid-1x2"></i> My dashboard</a>
+          <a class="sidebar-link {% if nav_section == 'dashboard' %}active" aria-current="page{% endif %}" href="{% url 'my_dashboard' %}"><i class="bi bi-grid-1x2"></i> My dashboard</a>
           <div class="sidebar-label">Library</div>
-          <a class="sidebar-link {% if nav_section == 'book' %}active{% endif %}" href="{% url 'my_book_list' %}"><i class="bi bi-book"></i> Browse books</a>
+          <a class="sidebar-link {% if nav_section == 'book' %}active" aria-current="page{% endif %}" href="{% url 'my_book_list' %}"><i class="bi bi-book"></i> Browse books</a>
           <div class="sidebar-label">My books</div>
-          <a class="sidebar-link {% if nav_section == 'loan' %}active{% endif %}" href="{% url 'my_loan_list' %}"><i class="bi bi-journal-bookmark"></i> My loans</a>
-          <a class="sidebar-link {% if nav_section == 'due' %}active{% endif %}" href="{% url 'my_due_list' %}"><i class="bi bi-calendar-event"></i> Due dates
+          <a class="sidebar-link {% if nav_section == 'loan' %}active" aria-current="page{% endif %}" href="{% url 'my_loan_list' %}"><i class="bi bi-journal-bookmark"></i> My loans</a>
+          <a class="sidebar-link {% if nav_section == 'due' %}active" aria-current="page{% endif %}" href="{% url 'my_due_list' %}"><i class="bi bi-calendar-event"></i> Due dates
             {% if my_overdue_count %}<span class="sidebar-count" title="{{ my_overdue_count }} overdue">{{ my_overdue_count }}</span>{% endif %}</a>
           {% endif %}
           <div class="sidebar-label">Account</div>
-          <a class="sidebar-link {% if nav_section == 'password' %}active{% endif %}" href="{% url 'password_change' %}"><i class="bi bi-key"></i> Change password</a>
+          <a class="sidebar-link {% if nav_section == 'password' %}active" aria-current="page{% endif %}" href="{% url 'password_change' %}"><i class="bi bi-key"></i> Change password</a>
         </nav>
         <div class="sidebar-footer">
           <div class="sidebar-user">
@@ -68,13 +69,15 @@
   </div>
 
   <div class="app-main">
-    <header class="topbar">
+    <header class="topbar {% block topbar_class %}{% endblock %}">
       <button class="btn btn-outline-secondary d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-controls="sidebar" aria-label="Open menu"><i class="bi bi-list"></i></button>
       <a class="d-lg-none" href="{% url 'dashboard' %}"><img src="{% static 'images/LIBRA_Logo.svg' %}" alt="LIBRA" height="36"></a>
+      {% block topbar_search %}
       <form class="topbar-search input-icon d-none d-sm-block" method="get" action="{% if user.is_staff %}{% url 'book_list' %}{% else %}{% url 'my_book_list' %}{% endif %}" role="search">
         <i class="bi bi-search"></i>
         <input class="form-control" type="search" name="q" placeholder="Search books by title or author" aria-label="Search books" value="{% if nav_section == 'book' %}{{ request.GET.q }}{% endif %}">
       </form>
+      {% endblock %}
       {% if user.is_staff %}
       <div class="ms-auto d-flex gap-2">
         <a class="btn btn-success" href="{% url 'loan_create' %}"><i class="bi bi-plus-lg me-1"></i><span class="d-none d-md-inline">Lend a book</span><span class="d-md-none">Lend</span></a>
@@ -82,7 +85,7 @@
       {% endif %}
     </header>
 
-    <main class="app-content">
+    <main class="app-content" id="main" tabindex="-1">
       {% for message in messages %}
       <div class="alert alert-{{ message.tags }} alert-dismissible fade show d-flex align-items-center gap-2" role="alert">
         <i class="bi {% if message.tags == 'danger' %}bi-exclamation-circle{% else %}bi-check-circle{% endif %}"></i>
@@ -94,8 +97,25 @@
     </main>
   </div>
 </div>
+
+{# Phones: the main pages one tap away, at the bottom of the screen. #}
+<nav class="tabbar d-lg-none" aria-label="Quick menu">
+  {% if user.is_staff %}
+  <a class="{% if nav_section == 'dashboard' %}active" aria-current="page{% endif %}" href="{% url 'dashboard' %}"><i class="bi bi-grid-1x2"></i>Home</a>
+  <a class="{% if nav_section == 'book' %}active" aria-current="page{% endif %}" href="{% url 'book_list' %}"><i class="bi bi-book"></i>Books</a>
+  <a class="{% if nav_section == 'member' %}active" aria-current="page{% endif %}" href="{% url 'member_list' %}"><i class="bi bi-people"></i>Members</a>
+  <a class="{% if nav_section == 'loan' %}active" aria-current="page{% endif %}" href="{% url 'loan_list' %}"><i class="bi bi-arrow-left-right"></i>Loans</a>
+  <a class="{% if nav_section == 'overdue' %}active" aria-current="page{% endif %}" href="{% url 'loan_overdue' %}"><i class="bi bi-alarm"></i>Overdue{% if overdue_count %}<span class="tabbar-count">{{ overdue_count }}</span>{% endif %}</a>
+  {% else %}
+  <a class="{% if nav_section == 'dashboard' %}active" aria-current="page{% endif %}" href="{% url 'my_dashboard' %}"><i class="bi bi-grid-1x2"></i>Home</a>
+  <a class="{% if nav_section == 'book' %}active" aria-current="page{% endif %}" href="{% url 'my_book_list' %}"><i class="bi bi-book"></i>Browse</a>
+  <a class="{% if nav_section == 'loan' %}active" aria-current="page{% endif %}" href="{% url 'my_loan_list' %}"><i class="bi bi-journal-bookmark"></i>My loans</a>
+  <a class="{% if nav_section == 'due' %}active" aria-current="page{% endif %}" href="{% url 'my_due_list' %}"><i class="bi bi-calendar-event"></i>Due{% if my_overdue_count %}<span class="tabbar-count">{{ my_overdue_count }}</span>{% endif %}</a>
+  {% endif %}
+</nav>
 {% endblock %}
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{% versioned_static 'js/libra.js' %}"></script>
 <script src="{% versioned_static 'js/taste-quiz.js' %}"></script>
 </body>
 </html>

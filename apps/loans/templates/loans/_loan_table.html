@@ -11,8 +11,8 @@
             <div class="small d-md-none"><a class="fw-normal" href="{{ loan.member.get_absolute_url }}">{{ loan.member }}</a> · due {{ loan.due_date }}</div>
             {% if loan.is_overdue %}<span class="badge text-bg-danger d-sm-none">{{ loan.days_overdue }}d overdue</span>{% elif not loan.is_active %}<span class="badge text-bg-secondary d-sm-none">Returned</span>{% endif %}</div></div></td>
         <td class="d-none d-md-table-cell"><a href="{{ loan.member.get_absolute_url }}">{{ loan.member }}</a></td>
-        <td class="d-none d-md-table-cell">{{ loan.borrow_date }}</td>
-        <td class="d-none d-sm-table-cell">{{ loan.due_date }}</td>
+        <td class="d-none d-md-table-cell text-nowrap">{{ loan.borrow_date }}</td>
+        <td class="d-none d-sm-table-cell text-nowrap">{{ loan.due_date }}</td>
         <td class="d-none d-sm-table-cell">
           {% if not loan.is_active %}<span class="badge text-bg-secondary">Returned {{ loan.return_date }}</span>
           {% elif loan.is_overdue %}<span class="badge text-bg-danger">{{ loan.days_overdue }}d overdue</span>

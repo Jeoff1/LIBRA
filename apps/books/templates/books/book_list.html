@@ -1,11 +1,15 @@
 {% extends "base.html" %}
 {% load humanize taste %}
 {% block title %}Books{% endblock %}
+{# This page has its own search box. #}
+{% block topbar_search %}{% endblock %}
+{# With no search box, a member's top bar is empty on wide screens: hide it. #}
+{% block topbar_class %}{% if not user.is_staff %}d-lg-none{% endif %}{% endblock %}
 {% block content %}
 <div class="page-header">
   <div>
     <h1 class="h3 mb-0">Books</h1>
-    <p>{{ page_obj.paginator.count|intcomma }} {% if q or year %}matching{% else %}in the catalogue{% endif %}</p>
+    <p>{{ page_obj.paginator.count|intcomma }} {% if filtered %}matching{% else %}in the catalogue{% endif %}</p>
   </div>
   <div class="d-flex flex-wrap gap-2">
     <button class="btn btn-success" type="button" data-bs-toggle="modal" data-bs-target="#tasteQuizModal"><i class="bi bi-magic me-1"></i>Can't decide?</button>
@@ -13,19 +17,32 @@
   </div>
 </div>
 
-<form method="get" class="card shadow-sm mb-3">
+<form method="get" class="card shadow-sm mb-3" role="search">
   <div class="card-body row g-2 align-items-start">
-    <div class="col-md-7 input-icon">
+    <div class="col-lg-4 input-icon">
       <i class="bi bi-search"></i>
       <input class="form-control" type="search" name="q" value="{{ q }}" placeholder="Search title or author" aria-label="Search title or author">
     </div>
-    <div class="col-6 col-md-2">
+    <div class="col-6 col-lg-2">
+      <label class="visually-hidden" for="id_genre">Genre</label>
+      <select class="form-select" name="genre" id="id_genre" data-autosubmit>
+        <option value="">All genres</option>
+        {% for key, label in genres %}<option value="{{ key }}" {% if key == genre %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-lg-2">
+      <label class="visually-hidden" for="id_sort">Sort by</label>
+      <select class="form-select" name="sort" id="id_sort" data-autosubmit>
+        {% for key, label in sorts %}<option value="{{ key }}" {% if key == sort %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-5 col-lg-1">
       <input class="form-control {% if year_error %}is-invalid{% endif %}" type="text" inputmode="numeric" name="year" value="{{ year }}" placeholder="Year" aria-label="Publication year">
       {% if year_error %}<div class="invalid-feedback">{{ year_error }}</div>{% endif %}
     </div>
-    <div class="col-6 col-md-3 d-flex gap-2">
+    <div class="col-7 col-lg-3 d-flex gap-2">
       <button class="btn btn-primary flex-grow-1" type="submit">Search</button>
-      {% if q or year %}<a class="btn btn-outline-secondary" href="{% url 'book_list' %}" title="Clear filters"><i class="bi bi-x-lg"></i></a>{% endif %}
+      {% if filtered %}<a class="btn btn-outline-secondary" href="{% url 'book_list' %}"><i class="bi bi-x-lg me-1"></i>Clear</a>{% endif %}
     </div>
   </div>
 </form>
