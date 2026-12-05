@@ -29,7 +29,6 @@
           <div class="sidebar-label">Library</div>
           <a class="sidebar-link {% if nav_section == 'book' %}active{% endif %}" href="{% url 'book_list' %}"><i class="bi bi-book"></i> Books</a>
           <a class="sidebar-link {% if nav_section == 'member' %}active{% endif %}" href="{% url 'member_list' %}"><i class="bi bi-people"></i> Members</a>
-          <a class="sidebar-link {% if nav_section == 'taste' %}active{% endif %}" href="{% url 'taste_quiz' %}"><i class="bi bi-magic"></i> Can't decide?</a>
           <div class="sidebar-label">Circulation</div>
           <a class="sidebar-link {% if nav_section == 'loan' %}active{% endif %}" href="{% url 'loan_list' %}"><i class="bi bi-arrow-left-right"></i> Loans</a>
           <a class="sidebar-link {% if nav_section == 'overdue' %}active{% endif %}" href="{% url 'loan_overdue' %}"><i class="bi bi-alarm"></i> Overdue
@@ -42,7 +41,6 @@
           <a class="sidebar-link {% if nav_section == 'dashboard' %}active{% endif %}" href="{% url 'my_dashboard' %}"><i class="bi bi-grid-1x2"></i> My dashboard</a>
           <div class="sidebar-label">Library</div>
           <a class="sidebar-link {% if nav_section == 'book' %}active{% endif %}" href="{% url 'my_book_list' %}"><i class="bi bi-book"></i> Browse books</a>
-          <a class="sidebar-link {% if nav_section == 'taste' %}active{% endif %}" href="{% url 'my_taste_quiz' %}"><i class="bi bi-magic"></i> Can't decide?</a>
           <div class="sidebar-label">My books</div>
           <a class="sidebar-link {% if nav_section == 'loan' %}active{% endif %}" href="{% url 'my_loan_list' %}"><i class="bi bi-journal-bookmark"></i> My loans</a>
           <a class="sidebar-link {% if nav_section == 'due' %}active{% endif %}" href="{% url 'my_due_list' %}"><i class="bi bi-calendar-event"></i> Due dates
@@ -98,5 +96,6 @@
 </div>
 {% endblock %}
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{% versioned_static 'js/taste-quiz.js' %}"></script>
 </body>
 </html>

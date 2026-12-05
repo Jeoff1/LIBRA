@@ -9,6 +9,7 @@ from apps.taste.models import TastePrediction
 from .helpers import TasteModelMixin
 
 PASSWORD = "shelf-reader-2026"
+MODAL = 'data-bs-target="#tasteQuizModal"'
 
 
 def quiz_data(genres=("fantasy",), series=EITHER_SERIES, era=ANY_ERA, **extra):
@@ -39,10 +40,17 @@ class MemberQuizTests(TasteModelMixin, TestCase):
         self.assertContains(response, "Find my book")
         self.assertNotContains(response, "just browsing")  # no member picker
 
-    def test_dashboard_and_catalogue_link_to_the_quiz(self):
-        for url in (reverse("my_dashboard"), reverse("my_book_list")):
-            with self.subTest(url=url):
-                self.assertContains(self.client.get(url), reverse("my_taste_quiz"))
+    def test_catalogue_opens_the_quiz_in_a_modal(self):
+        response = self.client.get(reverse("my_book_list"))
+        self.assertContains(response, MODAL)
+        self.assertContains(response, 'id="tasteQuizModal"')
+        self.assertContains(response, f'action="{reverse("my_taste_quiz")}"')
+        self.assertContains(response, "Which genres do you enjoy?")
+
+    def test_quiz_is_not_on_the_dashboard_or_in_the_sidebar(self):
+        response = self.client.get(reverse("my_dashboard"))
+        self.assertNotContains(response, MODAL)
+        self.assertNotContains(response, reverse("my_taste_quiz"))
 
     def test_taking_the_quiz_saves_the_prediction_and_shows_it(self):
         response = self.client.post(
@@ -82,11 +90,12 @@ class MemberQuizTests(TasteModelMixin, TestCase):
     def test_change_answers_starts_from_the_earlier_ones(self):
         self.client.post(reverse("my_taste_quiz"), quiz_data(genres=["romance"]))
         prediction = TastePrediction.objects.get()
-        response = self.client.get(reverse("my_taste_quiz"), {"again": prediction.pk})
+        url = reverse("my_taste_result", args=[prediction.pk])
+        response = self.client.get(url)
+        self.assertContains(response, MODAL)
         self.assertContains(
             response, 'value="romance" class="btn-check" id="id_genres_2" checked'
         )
-        self.assertContains(response, prediction.genre_labels[0])  # in the history list
 
     def test_members_only_see_their_own_picks(self):
         bob = make_member("Bob Ng", "bob")
@@ -162,9 +171,21 @@ class LibrarianQuizTests(TasteModelMixin, TestCase):
         self.assertContains(dashboard, 'Latest "Can\'t decide?" picks')
         self.assertContains(dashboard, prediction.top_pick.book.title)
 
-    def test_member_page_links_to_the_quiz(self):
+    def test_member_page_opens_the_quiz_for_that_member(self):
         response = self.client.get(reverse("member_detail", args=[self.ann.pk]))
-        self.assertContains(response, f"{reverse('taste_quiz')}?member={self.ann.pk}")
+        self.assertContains(response, MODAL)
+        self.assertContains(response, f'action="{reverse("taste_quiz")}"')
+        self.assertContains(response, f'<option value="{self.ann.pk}" selected>')
+
+    def test_books_page_opens_the_quiz(self):
+        response = self.client.get(reverse("book_list"))
+        self.assertContains(response, MODAL)
+        self.assertContains(response, "No member: just browsing")
+
+    def test_quiz_is_not_on_the_dashboard_or_in_the_sidebar(self):
+        response = self.client.get(reverse("dashboard"))
+        self.assertNotContains(response, MODAL)
+        self.assertNotContains(response, f'href="{reverse("taste_quiz")}"')
 
     def test_librarians_cannot_open_the_member_pages(self):
         self.assertEqual(self.client.get(reverse("my_taste_quiz")).status_code, 403)

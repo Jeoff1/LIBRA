@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load humanize %}
+{% load humanize taste %}
 {% block title %}Books{% endblock %}
 {% block content %}
 <div class="page-header">
@@ -7,7 +7,10 @@
     <h1 class="h3 mb-0">Books</h1>
     <p>{{ page_obj.paginator.count|intcomma }} {% if q or year %}matching{% else %}in the catalogue{% endif %}</p>
   </div>
-  <a class="btn btn-primary" href="{% url 'book_create' %}"><i class="bi bi-plus-lg me-1"></i>Add book</a>
+  <div class="d-flex flex-wrap gap-2">
+    <button class="btn btn-success" type="button" data-bs-toggle="modal" data-bs-target="#tasteQuizModal"><i class="bi bi-magic me-1"></i>Can't decide?</button>
+    <a class="btn btn-primary" href="{% url 'book_create' %}"><i class="bi bi-plus-lg me-1"></i>Add book</a>
+  </div>
 </div>
 
 <form method="get" class="card shadow-sm mb-3">
@@ -56,4 +59,5 @@
 {% else %}
 <div class="card shadow-sm"><div class="empty-state"><i class="bi bi-search"></i>No books match your search.</div></div>
 {% endif %}
+{% taste_quiz_modal %}
 {% endblock %}

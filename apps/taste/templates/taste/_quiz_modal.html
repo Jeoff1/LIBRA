@@ -1,0 +1,34 @@
+<div class="modal fade" id="tasteQuizModal" tabindex="-1" aria-labelledby="tasteQuizTitle" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <form class="modal-content quiz-modal" method="post" action="{{ action }}" data-taste-quiz data-max-genres="{{ max_genres }}" novalidate>
+      {% csrf_token %}
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title h3 mb-1" id="tasteQuizTitle"><i class="bi bi-magic text-success me-2"></i>Can't decide?</h2>
+          <p class="small text-body-secondary mb-0">{% if user.is_staff %}Answer four questions with the member, and LIBRA's model picks books they're likely to love.{% else %}Answer four quick questions, and LIBRA's model picks books you're likely to love.{% endif %}</p>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        {% if not ready %}
+        <div class="alert alert-secondary"><i class="bi bi-info-circle me-1"></i>The picks model isn't ready yet. {% if user.is_staff %}Run <code>python manage.py train_taste_model</code> to train it.{% else %}Check back soon.{% endif %}</div>
+        {% endif %}
+        {% if member_field %}
+        <div class="mb-4">
+          <label class="form-label" for="{{ member_field.id_for_label }}">{{ member_field.label }}</label>
+          {{ member_field }}
+          <div class="form-text">{{ member_field.help_text }}</div>
+        </div>
+        {% endif %}
+        {% include "taste/_quiz_fields.html" with fields=quiz_fields %}
+      </div>
+      <div class="modal-footer justify-content-between">
+        <a class="small fw-semibold" href="{{ history_url }}"><i class="bi bi-clock-history me-1"></i>{% if user.is_staff %}Picks history{% else %}My past picks{% endif %}</a>
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Cancel</button>
+          <button class="btn btn-success" type="submit" {% if not ready %}disabled{% endif %}><i class="bi bi-stars me-1"></i>Find my book</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
