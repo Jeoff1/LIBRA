@@ -113,6 +113,27 @@ LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "dashboard"
 LOGOUT_REDIRECT_URL = "landing"
 
+# Email: login codes for members (see README, "Sending email").
+# With EMAIL_HOST set, LIBRA sends real email over SMTP. Without it, emails are
+# printed in the runserver console instead, so development needs no mail server.
+EMAIL_HOST = os.getenv("EMAIL_HOST", "")
+EMAIL_BACKEND = os.getenv(
+    "EMAIL_BACKEND",
+    "django.core.mail.backends.smtp.EmailBackend"
+    if EMAIL_HOST
+    else "django.core.mail.backends.console.EmailBackend",
+)
+EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
+EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
+# Port 587 uses STARTTLS (EMAIL_USE_TLS); port 465 uses SSL (EMAIL_USE_SSL).
+EMAIL_USE_SSL = env_bool("EMAIL_USE_SSL")
+EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", not EMAIL_USE_SSL) and not EMAIL_USE_SSL
+EMAIL_TIMEOUT = 15
+DEFAULT_FROM_EMAIL = os.getenv(
+    "DEFAULT_FROM_EMAIL", f"LIBRA <{EMAIL_HOST_USER or 'noreply@libra.local'}>"
+)
+
 # Bootstrap calls its red alert "danger".
 MESSAGE_TAGS = {messages.ERROR: "danger"}
 

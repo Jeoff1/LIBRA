@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
+<title>Your LIBRA code</title>
+</head>
+<body style="margin:0; padding:0; background-color:#f1e7d3;">
+<!-- Inbox preview text -->
+<div style="display:none; max-height:0; overflow:hidden; mso-hide:all;">Read this code to the librarian to finish setting up your LIBRA login.&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f1e7d3;">
+  <tr>
+    <td align="center" style="padding:32px 16px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;">
+
+        <!-- Header: the LIBRA wordmark on brown, with the sage bookmark -->
+        <tr>
+          <td style="background-color:#5c3a26; border-radius:14px 14px 0 0; padding:28px 32px 24px;">
+            <div style="font-family:'Cormorant Garamond', Garamond, Georgia, 'Times New Roman', serif; font-size:32px; line-height:1; font-weight:600; letter-spacing:6px; color:#f1e7d3;">LIBRA</div>
+            <div style="width:44px; height:3px; background-color:#a3b18a; margin:12px 0 10px; font-size:0; line-height:0;">&nbsp;</div>
+            <div style="font-family:'DM Sans', Arial, Helvetica, sans-serif; font-size:12px; line-height:1.4; color:#e4e9da;">Library Inventory and Book Recommendation Application</div>
+          </td>
+        </tr>
+
+        <!-- Body -->
+        <tr>
+          <td style="background-color:#fbf8f2; border:1px solid #e0d2b8; border-top:0; border-radius:0 0 14px 14px; padding:32px;">
+            <h1 style="margin:0 0 12px; font-family:'Cormorant Garamond', Garamond, Georgia, 'Times New Roman', serif; font-size:26px; line-height:1.2; font-weight:600; color:#2a1a11;">Hello {{ member.name }},</h1>
+            <p style="margin:0 0 24px; font-family:'DM Sans', Arial, Helvetica, sans-serif; font-size:15px; line-height:1.6; color:#2a1a11;">A librarian is setting up your LIBRA login. To show that this email address is yours, read this code out to them:</p>
+
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
+              <tr>
+                <td align="center" style="background-color:#f1e7d3; border:1px solid #e0d2b8; border-left:4px solid #a3b18a; border-radius:10px; padding:20px 12px;">
+                  <div style="font-family:'DM Sans', Arial, Helvetica, sans-serif; font-size:12px; line-height:1; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:#6f5a4a; margin-bottom:10px;">Your code</div>
+                  <div style="font-family:'DM Sans', Arial, Helvetica, sans-serif; font-size:36px; line-height:1; font-weight:700; letter-spacing:10px; color:#5c3a26; padding-left:10px;">{{ code }}</div>
+                </td>
+              </tr>
+            </table>
+
+            <p style="margin:16px 0 28px; font-family:'DM Sans', Arial, Helvetica, sans-serif; font-size:14px; line-height:1.6; color:#6f5a4a; text-align:center;">The code works for {{ minutes }} minutes.</p>
+
+            <div style="border-top:1px solid #e0d2b8; font-size:0; line-height:0;">&nbsp;</div>
+            <p style="margin:20px 0 0; font-family:'DM Sans', Arial, Helvetica, sans-serif; font-size:13px; line-height:1.6; color:#6f5a4a;">Not at the library right now? You can ignore this email: no login is made without the code. Only give the code to a librarian at the desk.</p>
+          </td>
+        </tr>
+
+        <!-- Footer -->
+        <tr>
+          <td align="center" style="padding:20px 16px 0; font-family:'DM Sans', Arial, Helvetica, sans-serif; font-size:12px; line-height:1.6; color:#6f5a4a;">
+            Sent by LIBRA, your library's book system.<br>This email was sent automatically, so please don't reply.
+          </td>
+        </tr>
+
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>

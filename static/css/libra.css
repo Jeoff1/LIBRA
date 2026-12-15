@@ -181,6 +181,16 @@ code { color: var(--libra-brown-700); background: var(--libra-cream-200); paddin
 .input-icon { position: relative; }
 .input-icon > .bi { position: absolute; left: 0.85rem; top: 50%; transform: translateY(-50%); color: var(--libra-muted); pointer-events: none; }
 .input-icon > .form-control { padding-left: 2.4rem; }
+/* The emailed code when giving a member a login: big, spaced digits. */
+.form-control.login-code-input { font-size: 1.5rem; font-weight: 600; letter-spacing: 0.35em; max-width: 14rem; font-variant-numeric: tabular-nums; }
+.form-control.login-code-input::placeholder { font-size: 1rem; font-weight: 400; letter-spacing: normal; }
+/* "1 Email a code  2 Create the login" above the member login form. */
+.login-steps { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; list-style: none; padding: 0; margin: 0 0 1rem; font-size: 0.85rem; font-weight: 600; color: var(--libra-muted); }
+.login-steps li { display: flex; align-items: center; gap: 0.45rem; }
+.login-steps span { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; border: 1px solid var(--libra-line); background: var(--libra-paper); }
+.login-steps .current { color: var(--libra-brown-800); }
+.login-steps .current span { background: var(--libra-brown); border-color: var(--libra-brown); color: var(--libra-cream); }
+.login-steps .done span { background: var(--libra-sage-100); border-color: var(--libra-sage-600); color: var(--libra-sage-800); }
 
 /* ---------- Navigation bits ---------- */
 .pagination {
