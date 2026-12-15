@@ -1,0 +1,24 @@
+{% extends "registration/auth_base.html" %}
+{% block title %}Set up your account{% endblock %}
+{% block card %}
+<ol class="login-steps" aria-label="Steps">
+  <li class="current" aria-current="step"><span>1</span> Check your email</li>
+  <li><span>2</span> Choose a password</li>
+</ol>
+<h1 class="mb-1">Check your email</h1>
+<p class="text-body-secondary mb-4">Hello {{ setup_user.member.name }}! We emailed a 6-digit code to <strong>{{ setup_user.email }}</strong>. Enter it below to set up your account. It works for {{ minutes }} minutes.</p>
+
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% include "includes/form_fields.html" %}
+  <button class="btn btn-primary btn-lg w-100" type="submit">Continue <i class="bi bi-arrow-right ms-1"></i></button>
+</form>
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 small mt-4">
+  <form method="post">{% csrf_token %}
+    <button class="btn btn-link btn-sm p-0 fw-normal align-baseline" type="submit" name="action" value="resend"{% if resend_wait %} title="You can send another code in {{ resend_wait }} seconds"{% endif %}><i class="bi bi-arrow-clockwise me-1"></i>Send a new code</button>
+  </form>
+  <a href="{% url 'login' %}"><i class="bi bi-person me-1"></i>Use a different email</a>
+</div>
+<p class="text-body-secondary small mt-3 mb-0">Not in your inbox? Check your spam folder. Wrong email? Ask a librarian to change it.</p>
+{% endblock %}

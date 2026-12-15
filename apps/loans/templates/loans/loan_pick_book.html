@@ -11,10 +11,12 @@
   </div>
 </div>
 
-<form method="get" class="row g-2 mb-3">
+<form method="get" class="filter-bar search-narrow mb-3" role="search">
   {% if member %}<input type="hidden" name="member" value="{{ member.pk }}">{% endif %}
-  <div class="col-md-6 input-icon"><i class="bi bi-search"></i><input class="form-control" type="search" name="q" value="{{ q }}" placeholder="Search title or author" aria-label="Search available books" autofocus></div>
-  <div class="col-md-6"><button class="btn btn-primary" type="submit">Search</button></div>
+  <div class="search-group">
+    <div class="input-icon"><i class="bi bi-search"></i><input class="form-control" type="search" name="q" value="{{ q }}" placeholder="Search title or author" aria-label="Search available books" autofocus></div>
+    <button class="btn btn-primary" type="submit">Search</button>
+  </div>
 </form>
 
 {% if page_obj.object_list %}

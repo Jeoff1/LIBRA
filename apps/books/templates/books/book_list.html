@@ -16,32 +16,26 @@
 </div>
 
 <form method="get" class="card shadow-sm mb-3" role="search">
-  <div class="card-body row g-2 align-items-start">
-    <div class="col-lg-4 input-icon">
-      <i class="bi bi-search"></i>
-      <input class="form-control" type="search" name="q" value="{{ q }}" placeholder="Search title or author" aria-label="Search title or author">
+  <div class="card-body filter-bar">
+    <div class="search-group">
+      <div class="input-icon">
+        <i class="bi bi-search"></i>
+        <input class="form-control" type="search" name="q" value="{{ q }}" placeholder="Search title or author" aria-label="Search title or author">
+      </div>
+      <button class="btn btn-primary" type="submit">Search</button>
     </div>
-    <div class="col-6 col-lg-2">
-      <label class="visually-hidden" for="id_genre">Genre</label>
-      <select class="form-select" name="genre" id="id_genre" data-autosubmit>
-        <option value="">All genres</option>
-        {% for key, label in genres %}<option value="{{ key }}" {% if key == genre %}selected{% endif %}>{{ label }}</option>{% endfor %}
-      </select>
-    </div>
-    <div class="col-6 col-lg-2">
-      <label class="visually-hidden" for="id_sort">Sort by</label>
-      <select class="form-select" name="sort" id="id_sort" data-autosubmit>
-        {% for key, label in sorts %}<option value="{{ key }}" {% if key == sort %}selected{% endif %}>{{ label }}</option>{% endfor %}
-      </select>
-    </div>
-    <div class="col-5 col-lg-1">
-      <input class="form-control {% if year_error %}is-invalid{% endif %}" type="text" inputmode="numeric" name="year" value="{{ year }}" placeholder="Year" aria-label="Publication year">
-      {% if year_error %}<div class="invalid-feedback">{{ year_error }}</div>{% endif %}
-    </div>
-    <div class="col-7 col-lg-3 d-flex gap-2">
-      <button class="btn btn-primary flex-grow-1" type="submit">Search</button>
-      {% if filtered %}<a class="btn btn-outline-secondary" href="{% url 'book_list' %}"><i class="bi bi-x-lg me-1"></i>Clear</a>{% endif %}
-    </div>
+    <label class="visually-hidden" for="id_genre">Genre</label>
+    <select class="form-select" name="genre" id="id_genre" data-autosubmit>
+      <option value="">All genres</option>
+      {% for key, label in genres %}<option value="{{ key }}" {% if key == genre %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <label class="visually-hidden" for="id_sort">Sort by</label>
+    <select class="form-select" name="sort" id="id_sort" data-autosubmit>
+      {% for key, label in sorts %}<option value="{{ key }}" {% if key == sort %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <input class="form-control filter-year {% if year_error %}is-invalid{% endif %}" type="text" inputmode="numeric" name="year" value="{{ year }}" placeholder="Year" aria-label="Publication year"{% if year_error %} aria-describedby="year-error"{% endif %}>
+    {% if filtered %}<a class="btn btn-outline-secondary" href="{% url 'book_list' %}"><i class="bi bi-x-lg me-1"></i>Clear</a>{% endif %}
+    {% if year_error %}<div class="invalid-feedback d-block w-100 mt-0" id="year-error">{{ year_error }}</div>{% endif %}
   </div>
 </form>
 
@@ -49,18 +43,18 @@
 <div class="table-responsive bg-body rounded shadow-sm">
   <table class="table table-hover align-middle mb-0">
     <thead>
-      <tr><th style="width: 64px"></th><th>Title</th><th class="d-none d-md-table-cell">Authors</th><th>Year</th><th class="d-none d-sm-table-cell">Rating</th><th>Available</th></tr>
+      <tr><th style="width: 64px"></th><th>Title</th><th class="d-none d-md-table-cell">Authors</th><th class="d-none d-sm-table-cell">Year</th><th class="d-none d-sm-table-cell">Rating</th><th class="text-end text-sm-start">Available</th></tr>
     </thead>
     <tbody>
       {% for book in page_obj %}
       <tr>
         <td>{% include "books/_cover.html" with size="sm" %}</td>
         <td><a href="{{ book.get_absolute_url }}">{{ book.title }}</a>
-          <div class="small text-body-secondary d-md-none">{{ book.authors|truncatechars:40 }}</div></td>
+          <div class="small text-body-secondary d-md-none">{{ book.authors|truncatechars:40 }}<span class="d-sm-none">{% if book.publication_year is not None %} · {{ book.publication_year }}{% endif %}</span></div></td>
         <td class="d-none d-md-table-cell text-body-secondary">{{ book.authors|truncatechars:60 }}</td>
-        <td class="text-nowrap">{{ book.publication_year|default_if_none:"—" }}</td>
+        <td class="d-none d-sm-table-cell text-nowrap">{{ book.publication_year|default_if_none:"—" }}</td>
         <td class="d-none d-sm-table-cell text-nowrap">{% if book.average_rating %}<i class="bi bi-star-fill stars small"></i> {{ book.average_rating }}{% else %}—{% endif %}</td>
-        <td class="text-nowrap">
+        <td class="text-nowrap text-end text-sm-start">
           <span class="badge {% if book.available_copies %}text-bg-success{% else %}text-bg-secondary{% endif %}">
             {{ book.available_copies }} of {{ book.total_copies }}
           </span>

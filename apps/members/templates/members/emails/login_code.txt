@@ -1,15 +1,15 @@
 {% autoescape off %}LIBRA
 Library Inventory and Book Recommendation Application
 
-Hello {{ member.name }},
+Hello {{ name }},
 
-A librarian is setting up your LIBRA login. To show that this email address is yours, read this code out to them:
+Here is your code to finish setting up your LIBRA account. Enter it on the page where you logged in:
 
     {{ code }}
 
 The code works for {{ minutes }} minutes.
 
-Not at the library right now? You can ignore this email: no login is made without the code. Only give the code to a librarian at the desk.
+Didn't try to log in to LIBRA? You can ignore this email: nobody can set up your account without this code. Never share it, not even with library staff.
 
 --
 Sent by LIBRA, your library's book system.

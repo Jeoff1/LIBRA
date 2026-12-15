@@ -9,24 +9,19 @@
 
 <div class="row justify-content-center">
   <div class="col-lg-6">
-    {% if member.user %}
+    {% if state == "active" %}
     <h1 class="h3 mb-1">Set a new password</h1>
     <p class="text-body-secondary mb-3">{{ member.name }} logs in as <strong>{{ member.user.username }}</strong>. Set a new password if they've forgotten theirs, then tell them in person.</p>
-    {% else %}
-    <ol class="login-steps" aria-label="Steps">
-      <li class="{% if step == 'email' %}current{% else %}done{% endif %}"{% if step == 'email' %} aria-current="step"{% endif %}><span>{% if step == 'email' %}1{% else %}<i class="bi bi-check-lg"></i>{% endif %}</span> Email a code</li>
-      <li class="{% if step == 'code' %}current{% endif %}"{% if step == 'code' %} aria-current="step"{% endif %}><span>2</span> Create the login</li>
-    </ol>
-    <h1 class="h3 mb-1">Give {{ member.name }} a login</h1>
-    {% if step == 'email' %}
-    <p class="text-body-secondary mb-3">With a login, {{ member.name }} can see their loans, due dates, ratings and recommendations. First, LIBRA emails them a code to check that the email address is theirs.</p>
-    {% else %}
-    <div class="alert alert-success d-flex gap-2 align-items-start">
-      <i class="bi bi-envelope-check mt-1"></i>
-      <div>We emailed a 6-digit code to <strong>{{ code_email }}</strong>. Ask {{ member.name }} to read it out to you. It works for {{ code_minutes }} minutes.</div>
+    {% elif state == "pending" %}
+    <h1 class="h3 mb-1">{{ member.name }}'s login</h1>
+    <div class="alert alert-warning d-flex gap-2 align-items-start">
+      <i class="bi bi-hourglass-split mt-1"></i>
+      <div>Waiting for {{ member.name }} to set up their account. Tell them to open <strong>Log in</strong> and enter <strong>{{ member.user.email }}</strong>: LIBRA emails them a code, then they choose their password.</div>
     </div>
-    <p class="text-body-secondary mb-3">Then choose their username and first password, and tell them in person. They can change the password after logging in.</p>
-    {% endif %}
+    <p class="text-body-secondary mb-3">Wrong email? Change it here. A code already sent to the old address stops working.</p>
+    {% else %}
+    <h1 class="h3 mb-1">Give {{ member.name }} a login</h1>
+    <p class="text-body-secondary mb-3">With a login, {{ member.name }} can see their loans, due dates, ratings and recommendations. You only need their email: the first time they log in with it, LIBRA emails them a code, and they choose their own password.</p>
     {% endif %}
 
     <div class="card shadow-sm">
@@ -34,28 +29,10 @@
         <form method="post" novalidate>
           {% csrf_token %}
           {% include "includes/form_fields.html" %}
-          {% if member.user %}
-          <button class="btn btn-primary" type="submit">Set password</button>
-          {% elif step == 'email' %}
-          <button class="btn btn-primary" type="submit" name="action" value="send"><i class="bi bi-send me-1"></i>Email the code</button>
-          {% else %}
-          <button class="btn btn-primary" type="submit" name="action" value="create">Create login</button>
-          {% endif %}
+          <button class="btn btn-primary" type="submit">{% if state == "active" %}Set password{% elif state == "pending" %}Save email{% else %}Create login{% endif %}</button>
           <a class="btn btn-outline-secondary" href="{{ member.get_absolute_url }}">Cancel</a>
         </form>
       </div>
-      {% if step == 'code' %}
-      <div class="card-footer small d-flex flex-wrap align-items-center gap-2">
-        <span class="text-body-secondary me-auto">Not in their inbox? Ask them to check spam.</span>
-        <form method="post">{% csrf_token %}
-          <button class="btn btn-sm btn-link p-0" type="submit" name="action" value="resend"{% if resend_wait %} title="You can send another code in {{ resend_wait }} seconds"{% endif %}><i class="bi bi-arrow-clockwise me-1"></i>Send a new code</button>
-        </form>
-        <span class="text-body-secondary" aria-hidden="true">·</span>
-        <form method="post">{% csrf_token %}
-          <button class="btn btn-sm btn-link p-0" type="submit" name="action" value="restart"><i class="bi bi-pencil me-1"></i>Use a different email</button>
-        </form>
-      </div>
-      {% endif %}
     </div>
 
     {% if member.user %}

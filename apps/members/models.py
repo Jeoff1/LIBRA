@@ -41,6 +41,24 @@ class Member(models.Model):
         return "".join(part[0] for part in parts[:1] + parts[1:][-1:]).upper()
 
 
+class SetupCode(models.Model):
+    """The code emailed to a member who is setting up their login.
+
+    One per login: sending a new code replaces the old one. Only a hash of the
+    code is stored; see apps/members/login_codes.py.
+    """
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="setup_code"
+    )
+    digest = models.CharField(max_length=64, blank=True)  # "" once used up
+    sent_at = models.DateTimeField()
+    attempts = models.PositiveSmallIntegerField(default=0)
+
+    def __str__(self):
+        return f"Setup code for {self.user}"
+
+
 @receiver(post_delete, sender=Member)
 def delete_member_login(sender, instance, **kwargs):
     """A deleted member's login goes with them, so it can't be used again."""

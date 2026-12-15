@@ -8,7 +8,6 @@
     <h1 class="h3 mb-0">Loans</h1>
     <p>{{ page_obj.paginator.count }} {% for key, label in statuses.items %}{% if key == status %}{{ label|lower }}{% endif %}{% endfor %}</p>
   </div>
-  <a class="btn btn-success" href="{% url 'loan_create' %}"><i class="bi bi-plus-lg me-1"></i>Lend a book</a>
 </div>
 
 <ul class="nav nav-pills flex-nowrap overflow-auto mb-3">
@@ -17,12 +16,12 @@
   {% endfor %}
 </ul>
 
-<form method="get" class="row g-2 mb-3">
+<form method="get" class="filter-bar search-narrow mb-3" role="search">
   <input type="hidden" name="status" value="{{ status }}">
-  <div class="col-md-6 input-icon"><i class="bi bi-search"></i><input class="form-control" type="search" name="q" value="{{ q }}" placeholder="Search member or book title" aria-label="Search loans"></div>
-  <div class="col-md-6 d-flex gap-2">
+  <div class="search-group">
+    <div class="input-icon"><i class="bi bi-search"></i><input class="form-control" type="search" name="q" value="{{ q }}" placeholder="Search member or book title" aria-label="Search loans"></div>
     <button class="btn btn-primary" type="submit">Search</button>
-    {% if q %}<a class="btn btn-outline-secondary" href="?status={{ status }}" title="Clear search"><i class="bi bi-x-lg"></i></a>{% endif %}
+    {% if q %}<a class="btn btn-outline-secondary" href="?status={{ status }}" title="Clear search"><i class="bi bi-x-lg"></i><span class="visually-hidden">Clear search</span></a>{% endif %}
   </div>
 </form>
 

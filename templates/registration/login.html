@@ -1,48 +1,53 @@
-{% extends "base.html" %}
-{% load static %}
+{% extends "registration/auth_base.html" %}
 {% block title %}Log in{% endblock %}
-{% block body_class %}public{% endblock %}
-{% block body %}
-<div class="login-shell">
-  <section class="login-brand d-none d-lg-flex">
-    <a href="{% url 'landing' %}"><img src="{% static 'images/libra-logo-light.svg' %}" alt="LIBRA – Library Inventory and Book Recommendation Application" height="96"></a>
-    <blockquote class="my-5">“A library is not a luxury but one of the necessities of life.”
-      <footer class="fs-6 mt-3 opacity-75" style="font-family: var(--libra-sans)">— Henry Ward Beecher</footer>
-    </blockquote>
-    <small class="opacity-75">Library Inventory and Book Recommendation Application</small>
-  </section>
+{% block card %}
+{% if step == "password" %}
+<h1 class="mb-1">Welcome back</h1>
+<p class="text-body-secondary mb-4">Enter your password to log in.</p>
 
-  <section class="login-form-wrap">
-    <div class="login-card">
-      <a class="d-lg-none d-block text-center mb-4" href="{% url 'landing' %}"><img src="{% static 'images/libra-name-dark.svg' %}" alt="LIBRA" height="56"></a>
-      <h1 class="mb-1">Welcome back</h1>
-      <p class="text-body-secondary mb-4">Log in with your library account, as a librarian or a member.</p>
+{% if form.errors %}
+<div class="alert alert-danger d-flex gap-2 align-items-center" role="alert"><i class="bi bi-exclamation-circle"></i>That password didn't match. Please try again.</div>
+{% endif %}
 
-      {% if form.errors %}
-      <div class="alert alert-danger d-flex gap-2 align-items-center"><i class="bi bi-exclamation-circle"></i>Your username and password didn't match. Please try again.</div>
-      {% endif %}
-      {% if next and not form.errors and user.is_anonymous %}
-      <div class="alert alert-info d-flex gap-2 align-items-center"><i class="bi bi-lock"></i>Please log in to see that page.</div>
-      {% endif %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  <div class="login-who mb-3">
+    <i class="bi bi-person-circle"></i>
+    <span class="text-truncate">{{ login }}</span>
+    <a class="ms-auto" href="{% url 'login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Change</a>
+  </div>
+  <input type="text" name="username" value="{{ login }}" autocomplete="username" hidden>
+  <div class="mb-4">
+    <label class="form-label" for="id_password">Password</label>
+    <div class="input-icon"><i class="bi bi-key"></i>
+      <input class="form-control form-control-lg {% if form.errors %}is-invalid{% endif %}" type="password" name="password" id="id_password" autocomplete="current-password" autofocus required></div>
+  </div>
+  <input type="hidden" name="next" value="{{ next }}">
+  <button class="btn btn-primary btn-lg w-100" type="submit">Log in</button>
+</form>
 
-      <form method="post" novalidate>
-        {% csrf_token %}
-        <div class="mb-3">
-          <label class="form-label" for="id_username">Username</label>
-          <div class="input-icon"><i class="bi bi-person"></i>
-            <input class="form-control form-control-lg {% if form.errors %}is-invalid{% endif %}" type="text" name="username" id="id_username" autocomplete="username" autofocus required value="{{ form.username.value|default:'' }}"></div>
-        </div>
-        <div class="mb-4">
-          <label class="form-label" for="id_password">Password</label>
-          <div class="input-icon"><i class="bi bi-key"></i>
-            <input class="form-control form-control-lg {% if form.errors %}is-invalid{% endif %}" type="password" name="password" id="id_password" autocomplete="current-password" required></div>
-        </div>
-        <input type="hidden" name="next" value="{{ next }}">
-        <button class="btn btn-primary btn-lg w-100" type="submit">Log in</button>
-      </form>
-      <p class="text-center mt-4 mb-0"><a href="{% url 'landing' %}"><i class="bi bi-arrow-left me-1"></i>Back to home</a></p>
-      <p class="text-center text-body-secondary small mt-3">Members: no login yet? Ask a librarian at the front desk.</p>
-    </div>
-  </section>
+{% else %}
+<h1 class="mb-1">Welcome</h1>
+<p class="text-body-secondary mb-4">Log in with your library account, as a librarian or a member.</p>
+
+{% if next and user.is_anonymous and not identify_form.errors and not messages %}
+<div class="alert alert-info d-flex gap-2 align-items-center"><i class="bi bi-lock"></i>Please log in to see that page.</div>
+{% endif %}
+
+<form method="post" novalidate>
+  {% csrf_token %}
+  <div class="mb-4">
+    <label class="form-label" for="id_login">Email or username</label>
+    <div class="input-icon"><i class="bi bi-person"></i>
+      <input class="form-control form-control-lg {% if identify_form.errors %}is-invalid{% endif %}" type="text" name="login" id="id_login" autocomplete="username" autofocus required value="{{ identify_form.login.value|default:'' }}"></div>
+    {% for error in identify_form.login.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+  </div>
+  <input type="hidden" name="next" value="{{ next }}">
+  <button class="btn btn-primary btn-lg w-100" type="submit">Continue <i class="bi bi-arrow-right ms-1"></i></button>
+</form>
+<div class="login-note mt-4">
+  <i class="bi bi-envelope-paper"></i>
+  <div><strong>New member?</strong> Enter the email you gave the librarian. We'll email you a code, and then you choose your password.</div>
 </div>
+{% endif %}
 {% endblock %}

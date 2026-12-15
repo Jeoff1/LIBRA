@@ -22,7 +22,7 @@
           {% if loan.is_active %}
           <form class="d-inline" method="post" action="{% url 'loan_return' loan.pk %}">
             {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
-            <button class="btn btn-sm btn-success" type="submit"><i class="bi bi-box-arrow-in-down-left"></i><span class="d-none d-lg-inline ms-1">Return</span><span class="visually-hidden d-lg-none">Return</span></button>
+            <button class="btn btn-sm btn-success" type="submit"><i class="bi bi-arrow-return-left"></i><span class="d-none d-lg-inline ms-1">Return</span><span class="visually-hidden d-lg-none">Return</span></button>
           </form>
           <a class="btn btn-sm btn-outline-primary" href="{% url 'loan_update' loan.pk %}?next={{ request.get_full_path|urlencode }}" title="Change due date"><i class="bi bi-calendar-event"></i><span class="visually-hidden">Change due date</span></a>
           {% endif %}

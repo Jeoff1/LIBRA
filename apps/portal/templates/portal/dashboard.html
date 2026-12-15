@@ -104,7 +104,7 @@
 {% if not recommender_ready %}
 <div class="alert alert-secondary mt-3"><i class="bi bi-info-circle me-1"></i>Recommendations aren't ready yet. Check back soon.</div>
 {% elif recommendations %}
-<p class="text-body-secondary small mb-3">Based on the books you rated 4–5 stars, or else the books you've borrowed.</p>
+<p class="text-body-secondary small mb-3">Based on the books you've borrowed, especially the ones you told us you loved.</p>
 {% include "books/_book_cards.html" with books=recommendations %}
 {% else %}
 <p class="text-body-secondary mt-2">Borrow or rate a few books to get recommendations.</p>

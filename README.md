@@ -22,12 +22,20 @@ A small library system built with Django and MySQL/MariaDB. Librarians log in to
 
 ### Who can log in
 
-Everyone uses the same login page, at `/accounts/login/`.
+Everyone uses the same login page, at `/accounts/login/`. It has two steps: first your email or username, then your password.
 
-- **Librarians** are Django staff users (`is_staff`). After logging in they land on the dashboard at `/dashboard/`, and they can open every page.
-- **Members** log in with an account a librarian created for them. Members can't sign themselves up. To give a member a login, open the member's page and click **Give login**. LIBRA emails a 6-digit code to the member's address, and the member reads it out to the librarian, which shows the address is really theirs. The librarian then enters the code with a username and first password. The code works for 10 minutes and for 5 wrong tries, and a new one can be sent once a minute. See [Sending email](#sending-email) to set up the emails. After logging in, members land on `/my/`. They see only their own loans and ratings, never another member's, and get a "no access" page if they open a librarian page. Lending, returns and ratings still happen at the front desk.
+- **Librarians** are Django staff users (`is_staff`). They log in with their username. After logging in they land on the dashboard at `/dashboard/`, and they can open every page.
+- **Members** can't sign themselves up: a librarian gives them a login. Open the member's page, click **Give login**, and enter the member's email. That's all the librarian types: the login has no password yet, and the member page shows "Login not set up yet".
 
-Both kinds of user can change their own password from **Change password** in the sidebar. Deleting a member also deletes their login.
+  The first time the member logs in, they enter that email. LIBRA emails it a 6-digit code (this proves the address is theirs), the member enters the code, then chooses a password and confirms it. Their account is ready and they're logged in. From then on they log in with their email and password.
+
+  The code works for 10 minutes and for 5 wrong tries, and a new one can be sent once a minute. Codes are stored hashed in the database, so these limits hold in every browser. Until the member has set up their account, the librarian can change the email (a code sent to the old address stops working) or remove the login. See [Sending email](#sending-email) to set up the emails.
+
+  After logging in, members land on `/my/`. They see only their own loans and ratings, never another member's, and get a "no access" page if they open a librarian page. Lending, returns and ratings still happen at the front desk.
+
+The login page never says whether an account exists: an unknown email gets the password step too, and then "That password didn't match".
+
+Both kinds of user can change their own password from **Change password** in the sidebar. If a member forgets theirs, a librarian can set a new one from the member's **Login** page. Deleting a member also deletes their login.
 
 ## Requirements
 
@@ -112,11 +120,11 @@ python manage.py createsuperuser     # your librarian login
 python manage.py runserver
 ```
 
-Open <http://127.0.0.1:8000/>, click **Log in**, and use the superuser you created. To try the member side, open any member's page, click **Give login**, then log out and log in as that member. Until you set up email (next section), the code email is printed in the terminal running `runserver`: copy the code from there.
+Open <http://127.0.0.1:8000/>, click **Log in**, and use the superuser you created. To try the member side, open any member's page, click **Give login** and enter an email, then log out and log in with that email. Until you set up email (next section), the code email is printed in the terminal running `runserver`: copy the code from there.
 
 ## Sending email
 
-LIBRA sends one email: the code that proves a member's address when a librarian gives them a login.
+LIBRA sends one email: the code a new member enters to prove their address before choosing their password.
 
 **Without any settings**, `EMAIL_HOST` is empty and emails are printed in the `runserver` terminal instead of being sent. That is enough for development.
 
@@ -137,13 +145,13 @@ LIBRA sends one email: the code that proves a member's address when a librarian 
    ```
 
    Type the app password without spaces. Never use the account's normal password, and never commit `.env`.
-5. Restart `runserver`, then give a member with your own email address a login to check that the email arrives.
+5. Restart `runserver`. Give a member with your own email address a login, log out, and log in with that email to check that the code arrives.
 
 Gmail allows about 500 emails a day, which is plenty for a library desk. Gmail always sends from `EMAIL_HOST_USER`, so keep `DEFAULT_FROM_EMAIL` on the same address.
 
 **Other providers** (Outlook, Brevo, SendGrid, Mailgun, a school or company mail server) work the same way: put their SMTP host, port, username and password in the same settings. For a provider that uses port 465, set `EMAIL_PORT=465`, `EMAIL_USE_SSL=True` and `EMAIL_USE_TLS=False`.
 
-If sending fails, the login page says "LIBRA couldn't send the email" and the error is printed in the `runserver` terminal. The most common causes are a wrong app password, spaces left in it, or 2-Step Verification not being on.
+If sending fails, the login page says "We couldn't send the email just now" and the error is printed in the `runserver` terminal. The most common causes are a wrong app password, spaces left in it, or 2-Step Verification not being on.
 
 ## Running the tests
 
@@ -202,7 +210,8 @@ apps/
   books/         Book model and pages, import_books, train_recommender,
                  dataset.py (CSV reading), recommender.py
   members/       Member model and pages; login_codes.py (the emailed code
-                 for a new login) and its email in templates/members/emails/
+                 a new member sets up their login with), its email in
+                 templates/members/emails/, and the setup pages
   loans/         Loan and Rating models, borrow/return, overdue list, ratings
   portal/        the member portal at /my/: dashboard, catalogue, book pages
   taste/         "Can't decide?": features.py, train_taste_model, predictor.py,

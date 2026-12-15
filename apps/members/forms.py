@@ -2,12 +2,13 @@ import re
 
 from django import forms
 from django.contrib.auth import get_user_model
-from django.contrib.auth.forms import SetPasswordForm, UserCreationForm
+from django.contrib.auth.forms import AuthenticationForm, SetPasswordForm
+from django.db.models import Q
 from django.utils import timezone
 
 from apps.core.forms import BootstrapFormMixin, DateInput
 
-from .login_codes import CodeError
+from .login_codes import CodeError, find_user
 from .models import Member
 
 
@@ -40,19 +41,23 @@ def email_in_use(email, member):
     """Why `email` can't go on `member`'s login, or "" if it can."""
     if Member.objects.exclude(pk=member.pk).filter(email__iexact=email).exists():
         return "Another member already uses this email."
-    if get_user_model().objects.filter(email__iexact=email).exists():
+    others = get_user_model().objects.exclude(pk=member.user_id)
+    if others.filter(Q(email__iexact=email) | Q(username__iexact=email)).exists():
         return "Another login already uses this email."
     return ""
 
 
 class LoginEmailForm(BootstrapFormMixin, forms.Form):
-    """Step 1 of giving a member a login: the email LIBRA sends the code to."""
+    """A librarian giving a member a login: only the email it signs in with.
+
+    The member chooses their own password later (see login_codes).
+    """
 
     email = forms.EmailField(
         label="Member's email",
         help_text=(
-            "LIBRA emails a 6-digit code to this address. The member reads it "
-            "out to you, which shows the address is really theirs."
+            "The member logs in with this email. The first time, LIBRA emails "
+            "it a code, and the member chooses their password."
         ),
     )
 
@@ -68,8 +73,31 @@ class LoginEmailForm(BootstrapFormMixin, forms.Form):
         return email
 
 
-class MemberLoginForm(BootstrapFormMixin, UserCreationForm):
-    """Step 2: the code from the email, a username and a first password.
+class LoginIdentifyForm(forms.Form):
+    """Step 1 of logging in: who you are."""
+
+    login = forms.CharField(
+        label="Email or username",
+        max_length=254,
+        error_messages={"required": "Enter your email or username."},
+    )
+
+    def clean_login(self):
+        return self.cleaned_data["login"].strip()
+
+
+class LoginForm(AuthenticationForm):
+    """Step 2 of logging in: the password. Takes an email as well as a username."""
+
+    def clean(self):
+        login = self.cleaned_data.get("username")
+        if login and "@" in login and (user := find_user(login)) is not None:
+            self.cleaned_data["username"] = user.get_username()
+        return super().clean()
+
+
+class SetupCodeForm(BootstrapFormMixin, forms.Form):
+    """A new member entering the code emailed to them.
 
     `check_code` raises login_codes.CodeError if the code is wrong.
     """
@@ -77,23 +105,21 @@ class MemberLoginForm(BootstrapFormMixin, UserCreationForm):
     code = forms.CharField(
         label="Code from the email",
         max_length=20,
+        error_messages={"required": "Enter the 6-digit code from the email."},
         widget=forms.TextInput(
             attrs={
                 "inputmode": "numeric",
                 "autocomplete": "one-time-code",
                 "placeholder": "6-digit code",
                 "class": "login-code-input",
+                "autofocus": True,
             }
         ),
     )
 
-    field_order = ["code", "username", "password1", "password2"]
-
     def __init__(self, *args, check_code, **kwargs):
         self.check_code = check_code
         super().__init__(*args, **kwargs)
-        username = self.fields["username"]
-        username.help_text = "What the member types to log in. Their email works well."
 
     def clean_code(self):
         code = self.cleaned_data["code"]
@@ -106,3 +132,13 @@ class MemberLoginForm(BootstrapFormMixin, UserCreationForm):
 
 class MemberPasswordForm(BootstrapFormMixin, SetPasswordForm):
     """A librarian setting a new password for a member who forgot theirs."""
+
+
+class SetupPasswordForm(MemberPasswordForm):
+    """A new member choosing their password, once their code is right."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["new_password1"].label = "Password"
+        self.fields["new_password2"].label = "Confirm password"
+        self.fields["new_password1"].widget.attrs["autofocus"] = True

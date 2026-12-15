@@ -1,7 +1,10 @@
 import logging
+import time
 from functools import partial
 
 from django.contrib import messages
+from django.contrib.auth import get_user_model
+from django.contrib.auth import login as auth_login
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Count, ProtectedError, Q
@@ -15,9 +18,9 @@ from . import login_codes
 from .forms import (
     LoginEmailForm,
     MemberForm,
-    MemberLoginForm,
     MemberPasswordForm,
-    email_in_use,
+    SetupCodeForm,
+    SetupPasswordForm,
 )
 from .models import Member
 
@@ -117,17 +120,19 @@ def _librarian_login_message(request, member):
 
 @librarian_required
 def member_account(request, pk):
-    """Give a member a login, or set a new password for the login they have.
+    """Give a member a login, or manage the login they have.
 
-    Members can't sign themselves up: only a librarian creates their login,
-    after the member proves their email with a code (see _new_login).
+    Members can't sign themselves up: a librarian gives them a login with
+    only their email. The member then sets their own password, after proving
+    the email is theirs with a code (see account_setup).
     """
     member = get_object_or_404(Member.objects.select_related("user"), pk=pk)
     user = member.user
-    if user is None:
-        return _new_login(request, member)
-    if user.is_staff:
+    if user is not None and user.is_staff:
         return _librarian_login_message(request, member)
+
+    if user is None or login_codes.is_pending(user):
+        return _login_email(request, member)
 
     form = MemberPasswordForm(user, request.POST or None)
     if request.method == "POST" and form.is_valid():
@@ -135,108 +140,43 @@ def member_account(request, pk):
         messages.success(request, f"Set a new password for {member}.")
         return redirect(member)
     return render(
-        request, "members/member_account.html", {"form": form, "member": member}
+        request,
+        "members/member_account.html",
+        {"form": form, "member": member, "state": "active"},
     )
 
 
-def _send_code(request, member, email):
-    """Email a login code; on failure, say so on the page. True if it was sent."""
-    try:
-        login_codes.send_code(request, member, email)
-    except OSError:  # includes every smtplib error
-        logger.exception("Couldn't email a login code for member %s", member.pk)
-        messages.error(
-            request,
-            "LIBRA couldn't send the email. Check the email settings in .env "
-            "(see “Sending email” in the README), then try again.",
-        )
-        return False
-    return True
-
-
-def _new_login(request, member):
-    """Two steps: email the member a code, then create the login with it.
-
-    The buttons post an `action`: send (step 1), create (step 2), resend, or
-    restart (go back to step 1 to use a different email).
-    """
-    action = request.POST.get("action", "") if request.method == "POST" else ""
-    here = redirect("member_account", member.pk)
-    entry = login_codes.pending(request, member)
-
-    if action == "restart":
-        login_codes.clear(request, member)
-        return here
-    if action == "resend":
-        if entry is None:
-            messages.error(request, "The code has expired. Send a new one.")
-        elif wait := login_codes.resend_wait(entry):
-            messages.error(request, f"Wait {wait} seconds before sending another code.")
-        elif _send_code(request, member, entry["email"]):
-            messages.success(request, f"Sent a new code to {entry['email']}.")
-        return here
-
-    # Step 1: the email.
-    if entry is None:
-        if action == "create":
-            messages.error(
-                request,
-                f"The code has expired (codes work for {login_codes.CODE_MINUTES} "
-                "minutes). Send a new one.",
-            )
-            return here
-        form = LoginEmailForm(
-            request.POST if action == "send" else None,
-            member=member,
-            initial={"email": member.email},
-        )
-        if form.is_valid() and _send_code(request, member, form.cleaned_data["email"]):
-            return here
-        return render(
-            request,
-            "members/member_account.html",
-            {"form": form, "member": member, "step": "email"},
-        )
-
-    # Step 2: the code, a username and a first password.
-    email = entry["email"]
-    form = MemberLoginForm(
-        request.POST if action == "create" else None,
-        check_code=partial(login_codes.check, request, member),
-        initial={"username": email},
+def _login_email(request, member):
+    """Create a login with only an email, or change it before it's set up."""
+    user = member.user
+    form = LoginEmailForm(
+        request.POST or None,
+        member=member,
+        initial={"email": user.email if user else member.email},
     )
-    if action == "create":
-        if form.is_valid():
-            if problem := email_in_use(email, member):
-                # Someone else took the email since the code was sent.
-                login_codes.clear(request, member)
-                messages.error(request, problem)
-                return here
-            with transaction.atomic():
-                user = form.save(commit=False)
-                user.email = email
-                user.save()
-                member.user = user
-                member.email = email
-                member.save(update_fields=["user", "email"])
-            login_codes.clear(request, member)
-            messages.success(request, f"{member} can now log in as “{user.username}”.")
-            return redirect(member)
-        if login_codes.pending(request, member) is None:
-            # Too many wrong codes: that code is gone, so start again.
-            messages.error(request, form.errors["code"][0])
-            return here
+    if request.method == "POST" and form.is_valid():
+        email = form.cleaned_data["email"]
+        with transaction.atomic():
+            if user is None:
+                user = get_user_model()(username=email, email=email)
+                user.set_unusable_password()  # the member chooses it
+            else:
+                user.username = user.email = email
+                login_codes.clear(user)  # a code sent to the old email
+            user.save()
+            member.user = user
+            member.email = email
+            member.save(update_fields=["user", "email"])
+        messages.success(
+            request,
+            f"{member} can now set up their account: on the Log in page they "
+            f"enter {email}, and LIBRA emails them a code.",
+        )
+        return redirect(member)
     return render(
         request,
         "members/member_account.html",
-        {
-            "form": form,
-            "member": member,
-            "step": "code",
-            "code_email": email,
-            "code_minutes": login_codes.CODE_MINUTES,
-            "resend_wait": login_codes.resend_wait(entry),
-        },
+        {"form": form, "member": member, "state": "pending" if user else "new"},
     )
 
 
@@ -251,3 +191,117 @@ def member_account_remove(request, pk):
         member.user.delete()
         messages.success(request, f"{member} can no longer log in.")
     return redirect(member)
+
+
+# A new member setting up their login ----------------------------------------
+# These pages are for logged-out visitors. The login page starts them (see
+# start_setup); the session remembers which login is being set up, and when
+# its code was right.
+
+SETUP_USER = "setup_user"
+SETUP_VERIFIED = "setup_verified"
+VERIFIED_MINUTES = 15  # time to choose a password once the code was right
+
+
+def _send_setup_code(request, user):
+    """Email a setup code; on failure, say so. True if it was sent."""
+    try:
+        login_codes.send_code(user)
+    except OSError:  # includes every smtplib error
+        logger.exception("Couldn't email a setup code for user %s", user.pk)
+        messages.error(
+            request,
+            "We couldn't send the email just now. Please try again in a few "
+            "minutes, or ask a librarian at the front desk.",
+        )
+        return False
+    return True
+
+
+def start_setup(request, user):
+    """Called by the login page for a login with no password yet.
+
+    Emails a code (unless one went less than a minute ago) and returns the
+    redirect to the code page, or None if the email couldn't be sent.
+    """
+    if login_codes.resend_wait(user):
+        messages.info(
+            request,
+            f"We sent a code to {user.email} less than a minute ago. "
+            "Check your inbox, or send a new one in a moment.",
+        )
+    elif not _send_setup_code(request, user):
+        return None
+    request.session[SETUP_USER] = user.pk
+    request.session.pop(SETUP_VERIFIED, None)
+    return redirect("account_setup")
+
+
+def _setup_user(request):
+    """The login this visitor is setting up, if it still needs a password."""
+    pk = request.session.get(SETUP_USER)
+    user = get_user_model().objects.filter(pk=pk).first() if pk else None
+    return user if login_codes.is_pending(user) else None
+
+
+def _setup_done(request):
+    request.session.pop(SETUP_USER, None)
+    request.session.pop(SETUP_VERIFIED, None)
+
+
+def account_setup(request):
+    """Step 1 of setting up: the code from the email."""
+    user = _setup_user(request)
+    if user is None:
+        _setup_done(request)
+        return redirect("login")
+    check_code = partial(login_codes.check, user)
+    if request.method == "POST" and request.POST.get("action") == "resend":
+        if wait := login_codes.resend_wait(user):
+            messages.error(request, f"Wait {wait} seconds before sending another code.")
+        elif _send_setup_code(request, user):
+            messages.success(request, f"We sent a new code to {user.email}.")
+        return redirect("account_setup")
+    form = SetupCodeForm(request.POST or None, check_code=check_code)
+    if request.method == "POST" and form.is_valid():
+        request.session[SETUP_VERIFIED] = {"user": user.pk, "at": time.time()}
+        return redirect("account_setup_password")
+    return render(
+        request,
+        "registration/setup_code.html",
+        {
+            "form": form,
+            "setup_user": user,
+            "minutes": login_codes.CODE_MINUTES,
+            "resend_wait": login_codes.resend_wait(user),
+        },
+    )
+
+
+def account_setup_password(request):
+    """Step 2 of setting up: choose a password. Then the member is logged in."""
+    user = _setup_user(request)
+    verified = request.session.get(SETUP_VERIFIED) or {}
+    if user is None:
+        _setup_done(request)
+        return redirect("login")
+    if (
+        verified.get("user") != user.pk
+        or time.time() - verified.get("at", 0) > VERIFIED_MINUTES * 60
+    ):
+        request.session.pop(SETUP_VERIFIED, None)
+        return redirect("account_setup")
+    form = SetupPasswordForm(user, request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        _setup_done(request)
+        auth_login(request, user)
+        messages.success(
+            request, f"Welcome to LIBRA, {user.member.name}! Your account is ready."
+        )
+        return redirect("my_dashboard")
+    return render(
+        request,
+        "registration/setup_password.html",
+        {"form": form, "setup_user": user},
+    )

@@ -41,3 +41,6 @@ Thumbs.db
 
 # Downloaded ML model files (see docs: Technology-Stack)
 ml_models/
+
+# Presentation materials (dataset copies, Word documents): kept locally only
+presentation/

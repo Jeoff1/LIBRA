@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load static %}
+{# The layout of the login and account setup pages: brand on the left, a card on the right. #}
+{% block body_class %}public{% endblock %}
+{% block body %}
+<div class="login-shell">
+  <section class="login-brand d-none d-lg-flex">
+    <a href="{% url 'landing' %}"><img src="{% static 'images/libra-logo-light.svg' %}" alt="LIBRA – Library Inventory and Book Recommendation Application" height="96"></a>
+    <blockquote class="my-5">“A library is not a luxury but one of the necessities of life.”
+      <footer class="fs-6 mt-3 opacity-75" style="font-family: var(--libra-sans)">— Henry Ward Beecher</footer>
+    </blockquote>
+    <small class="opacity-75">Library Inventory and Book Recommendation Application</small>
+  </section>
+
+  <section class="login-form-wrap">
+    <div class="login-card">
+      <a class="d-lg-none d-block text-center mb-4" href="{% url 'landing' %}"><img src="{% static 'images/libra-name-dark.svg' %}" alt="LIBRA" height="56"></a>
+      {% for message in messages %}
+      <div class="alert alert-{{ message.tags }} d-flex gap-2 align-items-start" role="{% if message.tags == 'danger' %}alert{% else %}status{% endif %}">
+        <i class="bi {% if message.tags == 'danger' %}bi-exclamation-circle{% elif message.tags == 'success' %}bi-check-circle{% else %}bi-envelope{% endif %} mt-1"></i><div>{{ message }}</div>
+      </div>
+      {% endfor %}
+      {% block card %}{% endblock %}
+      <p class="text-center mt-4 mb-0"><a href="{% url 'landing' %}"><i class="bi bi-arrow-left me-1"></i>Back to home</a></p>
+    </div>
+  </section>
+</div>
+{% endblock %}

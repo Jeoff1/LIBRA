@@ -16,7 +16,8 @@
         <span><i class="bi bi-envelope me-1"></i><a href="mailto:{{ member.email }}">{{ member.email }}</a></span>
         {% if member.phone %}<span><i class="bi bi-telephone me-1"></i>{{ member.phone }}</span>{% endif %}
         <span><i class="bi bi-calendar3 me-1"></i>Joined {{ member.date_joined }}</span>
-        {% if member.user %}<span><i class="bi bi-person-check me-1"></i>Logs in as {{ member.user.username }}</span>
+        {% if member.user and not member.user.has_usable_password and not member.user.is_staff %}<span><i class="bi bi-hourglass-split me-1"></i>Login not set up yet</span>
+        {% elif member.user %}<span><i class="bi bi-person-check me-1"></i>Logs in as {{ member.user.username }}</span>
         {% else %}<span><i class="bi bi-person-dash me-1"></i>No login yet</span>{% endif %}
       </div>
     </div>
@@ -94,7 +95,7 @@
 {% if not recommender_ready %}
 <div class="alert alert-secondary mt-3"><i class="bi bi-info-circle me-1"></i>Recommendations not trained yet.</div>
 {% elif recommendations %}
-<p class="text-body-secondary small mb-3">Based on the books {{ member.name }} rated 4–5 stars, or else the books they have borrowed.</p>
+<p class="text-body-secondary small mb-3">Based on the books {{ member.name }} has borrowed, especially the ones they rated 4–5 stars.</p>
 {% include "books/_book_cards.html" with books=recommendations %}
 {% else %}
 <p class="text-body-secondary mt-2">Lend or rate a few books from the catalogue to get recommendations.</p>

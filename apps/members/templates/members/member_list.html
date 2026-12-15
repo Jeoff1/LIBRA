@@ -11,14 +11,11 @@
   <a class="btn btn-primary" href="{% url 'member_create' %}"><i class="bi bi-person-plus me-1"></i>Add member</a>
 </div>
 
-<form method="get" class="card shadow-sm mb-3">
-  <div class="card-body row g-2">
-    <div class="col-md-9 input-icon"><i class="bi bi-search"></i>
-      <input class="form-control" type="search" name="q" value="{{ q }}" placeholder="Search name, email or phone" aria-label="Search members"></div>
-    <div class="col-md-3 d-flex gap-2">
-      <button class="btn btn-primary flex-grow-1" type="submit">Search</button>
-      {% if q %}<a class="btn btn-outline-secondary" href="{% url 'member_list' %}" title="Clear search"><i class="bi bi-x-lg"></i></a>{% endif %}
-    </div>
+<form method="get" class="filter-bar search-narrow mb-3" role="search">
+  <div class="search-group">
+    <div class="input-icon"><i class="bi bi-search"></i><input class="form-control" type="search" name="q" value="{{ q }}" placeholder="Search name, email or phone" aria-label="Search members"></div>
+    <button class="btn btn-primary" type="submit">Search</button>
+    {% if q %}<a class="btn btn-outline-secondary" href="{% url 'member_list' %}" title="Clear search"><i class="bi bi-x-lg"></i><span class="visually-hidden">Clear search</span></a>{% endif %}
   </div>
 </form>
 
